@@ -70,3 +70,25 @@ test("A results report excludes cell values by default", async () => {
     redact: true,
   });
 });
+
+test("the phone picker covers every region supported by the worker", async () => {
+  const { getCountries } = await import("libphonenumber-js/max");
+  const bytes = new TextEncoder().encode("phoneNumber\n12345");
+  const session = new Session(
+    await open(
+      {
+        name: "phone.csv",
+        size: bytes.byteLength,
+        arrayBuffer: async () => bytes.buffer,
+      },
+      defaults,
+    ),
+  );
+  render(<Preview s={session.snapshot()} send={() => {}} reopen={() => {}} />);
+  const picker = screen.getByLabelText(
+    /Phone country or region/,
+  ) as HTMLSelectElement;
+  const codes = Array.from(picker.options, (option) => option.value);
+  expect(codes[0]).toBe("");
+  expect(codes.slice(1).sort()).toEqual(getCountries().sort());
+});

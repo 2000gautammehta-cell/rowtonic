@@ -1,6 +1,9 @@
+import { getCountries } from "libphonenumber-js/max";
 import { defineConfig } from "vitest/config";
 export default defineConfig({
   base: "./",
+  // Only the worker needs the phone validation database.
+  define: { __PHONE_REGIONS__: JSON.stringify(getCountries()) },
   worker: { format: "es" },
   test: {
     dir: "tests",

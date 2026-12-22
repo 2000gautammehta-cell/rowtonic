@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { getCountries } from "libphonenumber-js/min";
 import {
   labels,
   types,
@@ -24,8 +23,9 @@ import {
   many,
   colName,
 } from "../ui/widgets";
+declare const __PHONE_REGIONS__: string[];
 const display = new Intl.DisplayNames(["en"], { type: "region" });
-const countries = getCountries()
+const countries = __PHONE_REGIONS__
   .map((c) => [c, display.of(c) || c])
   .sort((a, b) => a[1].localeCompare(b[1]));
 export function ImportOptions({
