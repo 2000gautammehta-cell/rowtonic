@@ -13,8 +13,7 @@
     "preview": "vite preview",
     "start": "npm run build && vite preview",
     "measure": "vitest run --dir scripts --reporter=verbose --silent=false",
-    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters && prettier --check src tests scripts *.ts index.html public/ui.css",
-    "pages": "npm run build && node scripts/pages.mjs"
+    "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters && prettier --check src tests scripts *.ts index.html public/ui.css"
   },
   "dependencies": {
     "@zip.js/zip.js": "^2.8.11",

@@ -66,7 +66,8 @@ The processing engine has [synthetic benchmarks](guides/measurements.md). The be
 | `src/worker` | Browser worker and session validation |
 | `src/app` and `src/ui` | React interface and review screens |
 | `tests` | Unit, component and browser tests with fictional inputs |
-| `docs` | Generated GitHub Pages build |
+| `public` | Static assets and third-party notices |
+| `.github/workflows/ci.yml` | Checks and deployment to GitHub Pages |
 
 Maintainer commands use Node.js 24 and npm.
 
@@ -78,7 +79,11 @@ npm run build
 npm run preview
 ```
 
-Run `npm run measure` for the processing benchmarks. For browser tests, install the Playwright engines with `npx playwright install chromium firefox webkit` and run `npm run test:e2e`. The maintainer can refresh the generated Pages directory with `npm run pages`.
+Run `npm run measure` for the processing benchmarks. For browser tests, install the Playwright engines with `npx playwright install chromium firefox webkit` and run `npm run test:e2e`.
+
+## Publishing
+
+GitHub Actions runs lint, unit tests, a production build and browser tests. Only pushes to `main` can publish the tested `dist/` artifact to GitHub Pages. Keep the Pages source set to **GitHub Actions**. For a local preview, use the build commands above.
 
 ## Contributing
 

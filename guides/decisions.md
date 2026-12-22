@@ -21,3 +21,7 @@ The processing worker is bundled with the app so a cancelled session can restart
 ## Export a separate table
 
 An exported copy contains values from the selected sheet. Rebuilding a workbook with its formulas, formatting and other sheets could imply that every reference was preserved. RowTonic keeps the source untouched and makes the export boundary explicit.
+
+## Publish the build that passed the checks
+
+The launch snapshot included a generated site in `docs/`. Committing a second copy of each asset made it easy for the live site to fall behind the source. The deployment job now publishes the build from the same run as the browser tests. Pull requests can run checks but cannot deploy. To undo a release, revert the source change on `main` and let the checks run again.
