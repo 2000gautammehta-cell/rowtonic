@@ -10,7 +10,7 @@ import {
   limits,
 } from "../contracts/types";
 import {
-  B,
+  Button,
   Grid,
   Value,
   Notice,
@@ -25,90 +25,90 @@ import {
 import styles from "./Shell.module.css";
 
 export function Review({
-  s,
+  snapshot,
   send,
   detail,
   clear,
   scoreHelp,
 }: {
-  s: Snapshot;
+  snapshot: Snapshot;
   send: (cmd: Command) => void;
   detail?: Reply;
   clear: () => void;
   scoreHelp: () => void;
 }) {
-  const [editor, edit] = useState<Finding>(),
+  const [editor, setEditor] = useState<Finding>(),
     [restore, setRestore] = useState(false);
-  const [fmt, setFmt] = useState<"csv" | "xlsx">("xlsx"),
-    [hide, setHide] = useState(true);
+  const [format, setFormat] = useState<"csv" | "xlsx">("xlsx"),
+    [redact, setRedact] = useState(true);
   const [pair, selectPair] = useState<Finding>();
-  const m = s.meta,
-    c = s.current!,
-    orig = s.original!,
-    at = s.at;
+  const meta = snapshot.meta,
+    current = snapshot.current!,
+    original = snapshot.original!,
+    view = snapshot.view;
   const go = (screen: 2 | 3 | 4, filter: Filter = "all", page = 0) =>
-    send({ op: "navigate", at: { screen, filter, page } });
+    send({ op: "navigate", view: { screen, filter, page } });
   const pager = (
     <Pager
-      n={s.shown}
-      page={at.page}
+      n={snapshot.shown}
+      page={view.page}
       size={limits.page}
-      set={(p) => go(at.screen as 2 | 3 | 4, at.filter, p)}
+      onChange={(p) => go(view.screen as 2 | 3 | 4, view.filter, p)}
     />
   );
-  const preview = c.safe > 0 && (
-    <B ico="spark" onClick={() => send({ op: "preview", page: 0 })}>
-      Preview {many(c.safe, "safe fix")}
-    </B>
+  const preview = current.safe > 0 && (
+    <Button ico="spark" onClick={() => send({ op: "preview", page: 0 })}>
+      Preview {many(current.safe, "safe fix")}
+    </Button>
   );
   const info = (
-    <B ico="info" className="txt" onClick={scoreHelp}>
+    <Button ico="info" className="txt" onClick={scoreHelp}>
       How it’s scored
-    </B>
+    </Button>
   );
   const undo = (
-    <B
+    <Button
       ico="undo"
-      className={at.screen === 4 ? "link" : "btn"}
-      disabled={!s.undo}
+      className={view.screen === 4 ? "link" : "btn"}
+      disabled={!snapshot.undo}
       onClick={() => send({ op: "undo" })}
     >
-      {at.screen === 4 ? "Undo last action" : "Undo"}
-    </B>
+      {view.screen === 4 ? "Undo last action" : "Undo"}
+    </Button>
   );
   const actions = (
-    <B className="btn main" onClick={() => go(4)}>
+    <Button className="btn main" onClick={() => go(4)}>
       View results
-    </B>
+    </Button>
   );
   const stats: [string, number, string][] = [
-    ["Passed", c.passed, "#1aa973"],
-    ["Safe fixes only", c.affected - c.manualRows, "#8bc6bf"],
-    ["Needs review", c.manualRows, "#f3bb48"],
+    ["Passed", current.passed, "#1aa973"],
+    ["Safe fixes only", current.affected - current.manualRows, "#8bc6bf"],
+    ["Needs review", current.manualRows, "#f3bb48"],
   ];
   const filters: [Filter, string, number][] = [
-    ["all", "All issues", c.total],
-    ["safe", "Safe fixes", c.safe],
-    ["review", "Needs review", c.review],
-    ["skipped", "Skipped", c.skipped],
+    ["all", "All issues", current.total],
+    ["safe", "Safe fixes", current.safe],
+    ["review", "Needs review", current.review],
+    ["skipped", "Skipped", current.skipped],
   ];
-  const field = (x: Finding) => colName(m, x.col);
-  const diff = (c.score ?? 0) - (orig.score ?? 0);
+  const field = (x: Finding) => colName(meta, x.col);
+  const scoreChange = (current.score ?? 0) - (original.score ?? 0);
   function commit(x: Finding) {
     send({ op: "apply", id: x.id });
   }
   return (
     <>
-      {at.screen === 2 && (
+      {view.screen === 2 && (
         <>
           <Title
             h="Data quality"
-            description={many(c.total, "issue") + " in " + m.name}
+            description={many(current.total, "issue") + " in " + meta.name}
           >
-            {c.total ? (
-              <B className="btn main" ico="edits" onClick={() => go(3)}>
+            {current.total ? (
+              <Button className="btn main" ico="edits" onClick={() => go(3)}>
                 Review issues
-              </B>
+              </Button>
             ) : (
               actions
             )}
@@ -118,17 +118,18 @@ export function Review({
               <section className="box score">
                 <div
                   className="ring"
-                  style={{ "--p": c.score } as CSSProperties}
+                  style={{ "--p": current.score } as CSSProperties}
                 >
                   <span>
-                    {c.score ?? "—"}
+                    {current.score ?? "—"}
                     <small>out of 100</small>
                   </span>
                 </div>
                 <div>
                   <h2>Quality score</h2>
                   <p>
-                    {c.passed} of {c.rows} rows pass all selected checks.
+                    {current.passed} of {current.rows} rows pass all selected
+                    checks.
                   </p>
                   {info}
                 </div>
@@ -136,8 +137,8 @@ export function Review({
               <section className="box pad">
                 <h2>Row breakdown</h2>
                 <p>
-                  {many(c.affected, "row")}{" "}
-                  {c.affected === 1 ? "needs" : "need"} attention
+                  {many(current.affected, "row")}{" "}
+                  {current.affected === 1 ? "needs" : "need"} attention
                 </p>
                 <div className="chart">
                   {stats.map(([k, n, color]) =>
@@ -156,19 +157,20 @@ export function Review({
                 </div>
               </section>
             </div>
-            {c.incompleteKeys > 0 && (
+            {current.incompleteKeys > 0 && (
               <Notice warn>
-                {many(c.incompleteKeys, "row")} excluded from duplicate matching
-                because a key is empty. Required blanks count separately.
+                {many(current.incompleteKeys, "row")} excluded from duplicate
+                matching because a key is empty. Required blanks count
+                separately.
               </Notice>
             )}
-            {c.optionalBlanks > 0 && (
+            {current.optionalBlanks > 0 && (
               <p>
-                {many(c.optionalBlanks, "optional blank")} excluded from the
-                score.
+                {many(current.optionalBlanks, "optional blank")} excluded from
+                the score.
               </p>
             )}
-            {c.total ? (
+            {current.total ? (
               <section className="box">
                 <div className="cap flex">
                   <div>
@@ -182,9 +184,9 @@ export function Review({
                   className="cards"
                 >
                   {rules
-                    .filter((k) => c.byRule[k].n)
+                    .filter((k) => current.byRule[k].n)
                     .map((k) => {
-                      const { n, safe } = c.byRule[k];
+                      const { n, safe } = current.byRule[k];
                       return (
                         <tr key={k}>
                           <td>
@@ -206,13 +208,13 @@ export function Review({
                             </span>
                           </td>
                           <td>
-                            <B
+                            <Button
                               aria-label={"Review " + labels[k]}
                               className="txt"
                               onClick={() => go(3, k)}
                             >
                               Review
-                            </B>
+                            </Button>
                           </td>
                         </tr>
                       );
@@ -227,12 +229,15 @@ export function Review({
           </div>
         </>
       )}
-      {at.screen === 3 && (
+      {view.screen === 3 && (
         <>
           <Title
             h="Review changes"
             description={
-              many(c.total, "issue") + " remaining · Score " + c.score + "/100"
+              many(current.total, "issue") +
+              " remaining · Score " +
+              current.score +
+              "/100"
             }
           >
             <div className="actions">
@@ -241,40 +246,41 @@ export function Review({
             </div>
           </Title>
           <div className="stack">
-            {c.total > 0 && (
+            {current.total > 0 && (
               <div className="flex mobile">
                 <div className="tabs">
                   {filters.map(([k, label, n]) => (
-                    <B
+                    <Button
                       key={k}
-                      className={"tab " + (at.filter === k ? "active" : "")}
-                      aria-pressed={at.filter === k}
+                      className={"tab " + (view.filter === k ? "active" : "")}
+                      aria-pressed={view.filter === k}
                       onClick={() => go(3, k)}
                     >
                       {label} {n}
-                    </B>
+                    </Button>
                   ))}
                 </div>
                 {preview}
               </div>
             )}
-            {s.issues.length ? (
+            {snapshot.issues.length ? (
               <div className="box">
                 <div className="cap flex">
                   <div>
                     <h2>
-                      {typeof at.filter === "number"
-                        ? "Issues in row " + at.filter
-                        : at.filter in labels
-                          ? labels[at.filter as keyof typeof labels]
+                      {typeof view.filter === "number"
+                        ? "Issues in row " + view.filter
+                        : view.filter in labels
+                          ? labels[view.filter as keyof typeof labels]
                           : "Before and after"}
                     </h2>
                     <p>Dots at the edges of values show extra spaces.</p>
                   </div>
-                  {(typeof at.filter === "number" || at.filter in labels) && (
-                    <B className="txt" onClick={() => go(3)}>
+                  {(typeof view.filter === "number" ||
+                    view.filter in labels) && (
+                    <Button className="txt" onClick={() => go(3)}>
                       Show all
-                    </B>
+                    </Button>
                   )}
                 </div>
                 <Grid
@@ -287,16 +293,16 @@ export function Review({
                   ]}
                   className="review cards"
                 >
-                  {s.issues.map((x) => (
+                  {snapshot.issues.map((x) => (
                     <tr key={x.id}>
                       <td>
-                        <B
+                        <Button
                           className="txt"
                           aria-label={"Show issues in row " + x.row}
                           onClick={() => go(3, x.row)}
                         >
                           Row {x.row}
-                        </B>
+                        </Button>
                         <small>{field(x)}</small>
                       </td>
                       <td>
@@ -317,14 +323,14 @@ export function Review({
                       </td>
                       <td>
                         <div className="row">
-                          <B
+                          <Button
                             className="link"
                             onClick={() => send({ op: "skip", id: x.id })}
                           >
                             {x.skipped ? "Unskip" : "Skip"}
-                          </B>
+                          </Button>
                           {x.rule === "copy" ? (
-                            <B
+                            <Button
                               className="btn tiny"
                               onClick={() => {
                                 selectPair(x);
@@ -332,15 +338,21 @@ export function Review({
                               }}
                             >
                               Compare
-                            </B>
+                            </Button>
                           ) : x.safe ? (
-                            <B className="btn tiny" onClick={() => commit(x)}>
+                            <Button
+                              className="btn tiny"
+                              onClick={() => commit(x)}
+                            >
                               Apply
-                            </B>
+                            </Button>
                           ) : (
-                            <B className="btn tiny" onClick={() => edit(x)}>
+                            <Button
+                              className="btn tiny"
+                              onClick={() => setEditor(x)}
+                            >
                               {x.proposed ? "Review" : "Edit"}
-                            </B>
+                            </Button>
                           )}
                         </div>
                       </td>
@@ -349,12 +361,12 @@ export function Review({
                 </Grid>
                 {pager}
               </div>
-            ) : c.total ? (
+            ) : current.total ? (
               <section className="box pad">
                 No remaining issues in this view.{" "}
-                <B className="txt" onClick={() => go(3)}>
+                <Button className="txt" onClick={() => go(3)}>
                   Show all
-                </B>
+                </Button>
               </section>
             ) : (
               <Notice>
@@ -362,58 +374,60 @@ export function Review({
               </Notice>
             )}
             <div className="flex mobile">
-              <B className="txt" onClick={() => go(2)}>
+              <Button className="txt" onClick={() => go(2)}>
                 Quality dashboard
-              </B>
-              <B
+              </Button>
+              <Button
                 className="link"
                 ico="undo"
-                disabled={!s.undo}
+                disabled={!snapshot.undo}
                 onClick={() => setRestore(true)}
               >
                 Restore original
-              </B>
+              </Button>
             </div>
           </div>
         </>
       )}
-      {at.screen === 4 && (
+      {view.screen === 4 && (
         <>
           <Title
             h="Your results"
-            description={m.name + " · " + many(c.rows, "row") + " in this copy"}
+            description={
+              meta.name + " · " + many(current.rows, "row") + " in this copy"
+            }
           >
-            <B ico="edits" onClick={() => go(3)}>
-              {c.total ? "Review remaining issues" : "Back to workspace"}
-            </B>
+            <Button ico="edits" onClick={() => go(3)}>
+              {current.total ? "Review remaining issues" : "Back to workspace"}
+            </Button>
           </Title>
           <div className="summary">
             <section className="box pad">
               <div className="flex">
                 <h2>Quality score</h2>
-                <span className={"tag " + (diff < 0 ? "warn" : "")}>
-                  {diff > 0 ? "+" : ""}
-                  {many(diff, "point")}
+                <span className={"tag " + (scoreChange < 0 ? "warn" : "")}>
+                  {scoreChange > 0 ? "+" : ""}
+                  {many(scoreChange, "point")}
                 </span>
               </div>
               <div className="gap flex">
-                <span>Original · {orig.rows} rows</span>
-                <b>{orig.score}/100</b>
+                <span>Original · {original.rows} rows</span>
+                <b>{original.score}/100</b>
               </div>
               <div className="bar old">
-                <div style={{ width: orig.score + "%" }} />
+                <div style={{ width: original.score + "%" }} />
               </div>
               <div className="flex">
-                <span>Current copy · {c.rows} rows</span>
-                <b>{c.score}/100</b>
+                <span>Current copy · {current.rows} rows</span>
+                <b>{current.score}/100</b>
               </div>
               <div className="bar">
-                <div style={{ width: c.score + "%" }} />
+                <div style={{ width: current.score + "%" }} />
               </div>
-              <Notice warn={!!c.total}>
-                {many(s.changed, "change")} applied.{" "}
-                {c.total
-                  ? many(c.total, "issue") +
+              <Notice warn={!!current.total}>
+                {many(snapshot.changed, "change")} applied.{" "}
+                {current.total
+                  ? many(current.total, "issue") +
                     " still flagged, including any you skipped."
                   : "All selected checks passed."}
               </Notice>
@@ -428,39 +442,35 @@ export function Review({
               <div className="row">
                 <select
                   aria-label="Download format"
-                  value={fmt}
-                  onChange={(e) => setFmt(e.target.value as "csv" | "xlsx")}
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value as "csv" | "xlsx")}
                 >
                   <option value="xlsx">XLSX</option>
                   <option value="csv">CSV</option>
                 </select>
-                <B
+                <Button
                   className="btn main"
                   ico="download"
-                  onClick={() =>
-                    send({ op: "export", format: fmt, redact: hide })
-                  }
+                  onClick={() => send({ op: "export", format, redact })}
                 >
                   Download copy
-                </B>
+                </Button>
               </div>
-              {fmt === "csv" && (
+              {format === "csv" && (
                 <p className="small">
                   Choose XLSX to keep leading zeros when opening in Excel.
                 </p>
               )}
-              <B
+              <Button
                 ico="doc"
-                onClick={() =>
-                  send({ op: "export", format: "report", redact: hide })
-                }
+                onClick={() => send({ op: "export", format: "report", redact })}
               >
                 Download quality report (.xlsx)
-              </B>
-              <Toggle checked={hide} set={setHide}>
+              </Button>
+              <Toggle checked={redact} onChange={setRedact}>
                 Hide cell values and names in the report
               </Toggle>
-              {!hide && (
+              {!redact && (
                 <p className="small">
                   Review the report before sharing. It includes original values
                   and source names.
@@ -473,13 +483,13 @@ export function Review({
               <h2>Change history</h2>
               {undo}
             </div>
-            {s.history.length ? (
+            {snapshot.history.length ? (
               <>
                 <Grid heads={["Source", "Action", "Original", "Saved value"]}>
-                  {s.history.map((x, i) => (
+                  {snapshot.history.map((x, i) => (
                     <tr key={i}>
                       <td>
-                        Row {x.row} · {colName(m, x.col)}
+                        Row {x.row} · {colName(meta, x.col)}
                       </td>
                       <td>{x.removed ? "Removed" : x.reason}</td>
                       <td>
@@ -526,17 +536,17 @@ export function Review({
             page={detail.page}
             n={detail.total}
             size={limits.page}
-            set={(page) => send({ op: "preview", page })}
+            onChange={(page) => send({ op: "preview", page })}
           />
           <div className="actions">
-            <B onClick={clear}>Cancel</B>
-            <B
+            <Button onClick={clear}>Cancel</Button>
+            <Button
               className="btn main"
               ico="spark"
               onClick={() => send({ op: "batch" })}
             >
               Apply {many(detail.total, "safe fix")}
-            </B>
+            </Button>
           </div>
         </Dialog>
       )}
@@ -547,9 +557,9 @@ export function Review({
             redundant.
           </p>
           <Grid heads={["Field", ...detail.matches.map((r) => "Row " + r.id)]}>
-            {m.cols.map((_, i) => (
+            {meta.cols.map((_, i) => (
               <tr key={i}>
-                <th>{colName(m, i)}</th>
+                <th>{colName(meta, i)}</th>
                 {detail.matches.map((r) => (
                   <td key={r.id} className={styles.preserve}>
                     {r.values[i] !==
@@ -568,17 +578,17 @@ export function Review({
               size={4}
               page={detail.page}
               n={detail.total - 1}
-              set={(page) => send({ op: "compare", id: pair.id, page })}
+              onChange={(page) => send({ op: "compare", id: pair.id, page })}
             />
           )}
           <div className="actions">
-            <B onClick={clear}>Keep both</B>
-            <B
+            <Button onClick={clear}>Keep both</Button>
+            <Button
               className="btn main"
               onClick={() => send({ op: "remove", id: pair.id })}
             >
               Remove row {pair.row}
-            </B>
+            </Button>
           </div>
         </Dialog>
       )}
@@ -592,8 +602,8 @@ export function Review({
             stay the same.
           </p>
           <div className="actions">
-            <B onClick={() => setRestore(false)}>Cancel</B>
-            <B
+            <Button onClick={() => setRestore(false)}>Cancel</Button>
+            <Button
               className="btn main"
               onClick={() => {
                 setRestore(false);
@@ -601,12 +611,15 @@ export function Review({
               }}
             >
               Restore original
-            </B>
+            </Button>
           </div>
         </Dialog>
       )}
       {editor && (
-        <Dialog title={"Edit row " + editor.row} close={() => edit(undefined)}>
+        <Dialog
+          title={"Edit row " + editor.row}
+          close={() => setEditor(undefined)}
+        >
           <p>{editor.why}</p>
           <p className={styles.preserve}>Original · {editor.old || "Empty"}</p>
           <form
@@ -615,7 +628,7 @@ export function Review({
               const value = String(new FormData(e.currentTarget).get("value"));
               if (value !== editor.old)
                 send({ op: "edit", id: editor.id, value });
-              edit(undefined);
+              setEditor(undefined);
             }}
           >
             <label className="control">
@@ -628,12 +641,12 @@ export function Review({
             </label>
             <p className="small">RowTonic will check the new value again.</p>
             <div className="actions">
-              <B type="button" onClick={() => edit(undefined)}>
+              <Button type="button" onClick={() => setEditor(undefined)}>
                 Cancel
-              </B>
-              <B type="submit" className="btn main">
+              </Button>
+              <Button type="submit" className="btn main">
                 Save change
-              </B>
+              </Button>
             </div>
           </form>
         </Dialog>

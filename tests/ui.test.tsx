@@ -14,7 +14,7 @@ test("The dashboard sends a separate preview command before changing rows", asyn
   const send = vi.fn();
   render(
     <Review
-      s={session.snapshot()}
+      snapshot={session.snapshot()}
       send={send}
       clear={() => {}}
       scoreHelp={() => {}}
@@ -30,14 +30,14 @@ test("The dashboard sends a separate preview command before changing rows", asyn
   );
   expect(send).toHaveBeenLastCalledWith({
     op: "navigate",
-    at: { screen: 3, filter: "copy", page: 0 },
+    view: { screen: 3, filter: "copy", page: 0 },
   });
 });
 test("Import acknowledgement gates both preview actions", async () => {
   const s = (await sample()).snapshot();
   s.meta.needsConfirmation = true;
   const send = vi.fn();
-  render(<Preview s={s} send={send} reopen={() => {}} />);
+  render(<Preview snapshot={s} send={send} reopen={() => {}} />);
   const scans = screen.getAllByRole("button", {
     name: "Check data",
   }) as HTMLButtonElement[];
@@ -52,11 +52,11 @@ test("A results report excludes cell values by default", async () => {
   const session = await sample();
   session.run({ op: "scan", settings: session.settings });
   session.run({ op: "batch" });
-  session.run({ op: "navigate", at: { screen: 4, filter: "all", page: 0 } });
+  session.run({ op: "navigate", view: { screen: 4, filter: "all", page: 0 } });
   const send = vi.fn();
   render(
     <Review
-      s={session.snapshot()}
+      snapshot={session.snapshot()}
       send={send}
       clear={() => {}}
       scoreHelp={() => {}}
@@ -84,7 +84,9 @@ test("the phone picker covers every region supported by the worker", async () =>
       defaults,
     ),
   );
-  render(<Preview s={session.snapshot()} send={() => {}} reopen={() => {}} />);
+  render(
+    <Preview snapshot={session.snapshot()} send={() => {}} reopen={() => {}} />,
+  );
   const picker = screen.getByLabelText(
     /Phone country or region/,
   ) as HTMLSelectElement;

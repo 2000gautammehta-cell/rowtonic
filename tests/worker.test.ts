@@ -31,7 +31,7 @@ test("the worker rejects a stale batch and a different session without mutating 
     ).toMatchObject({ error: expect.stringMatching(/review has changed/) });
     expect(
       await send(
-        { op: "navigate", at: { screen: 4, filter: "all", page: 0 } },
+        { op: "navigate", view: { screen: 4, filter: "all", page: 0 } },
         2,
       ),
     ).toMatchObject({

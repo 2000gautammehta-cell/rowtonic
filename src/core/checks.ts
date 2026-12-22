@@ -11,8 +11,8 @@ import {
   type Table,
   type RecordRow,
 } from "../contracts/types";
-export function infer(t: Table): Settings {
-  const types: Kind[] = t.meta.cols.map((c, i) => {
+export function infer(table: Table): Settings {
+  const types: Kind[] = table.meta.cols.map((c, i) => {
     // Only tokenize the lookup string. Preview and export keep the original headers.
     const name = c
       .replace(/[_-]/g, " ")
@@ -31,16 +31,16 @@ export function infer(t: Table): Settings {
     if (/\bname\b/i.test(name)) return "Name";
     if (/\b(note|notes|description|comment|address|comments)\b/i.test(name))
       return "Notes";
-    const vals = t.rows
+    const values = table.rows
       .slice(0, 100)
       .map((r) => r.values[i])
       .filter(Boolean);
-    if (vals.length && vals.every((v) => /^[^@\s]+@[^@\s]+$/.test(v)))
+    if (values.length && values.every((v) => /^[^@\s]+@[^@\s]+$/.test(v)))
       return "Email";
-    if (vals.length && vals.every((v) => /^\d{4}-\d\d-\d\d$/.test(v)))
+    if (values.length && values.every((v) => /^\d{4}-\d\d-\d\d$/.test(v)))
       return "Date";
-    if (vals.some((v) => /^0\d+/.test(v))) return "ID";
-    if (vals.length && vals.every((v) => /^-?\d+(\.\d+)?$/.test(v)))
+    if (values.some((v) => /^0\d+/.test(v))) return "ID";
+    if (values.length && values.every((v) => /^-?\d+(\.\d+)?$/.test(v)))
       return "Number";
     return "Text";
   });
@@ -48,7 +48,7 @@ export function infer(t: Table): Settings {
   return {
     types,
     keys: first < 0 ? [] : [first],
-    order: t.meta.sample ? "dmy" : "auto",
+    order: table.meta.sample ? "dmy" : "auto",
     country: "",
     output: "iso",
     required: types.map((k) => ["Name", "ID", "Email"].includes(k)),
@@ -63,9 +63,9 @@ export function infer(t: Table): Settings {
     },
   };
 }
-export function dateText(s: string, settings: Settings) {
-  const iso = s.match(/^(\d{4})-(\d\d)-(\d\d)$/);
-  const m = s.match(/^(\d{1,2})([\/.-])(\d{1,2})\2(\d{4})$/);
+export function dateText(value: string, settings: Settings) {
+  const iso = value.match(/^(\d{4})-(\d\d)-(\d\d)$/);
+  const m = value.match(/^(\d{1,2})([\/.-])(\d{1,2})\2(\d{4})$/);
   if (!iso && !m) return;
   let [y, month, d] = iso ? iso.slice(1).map(Number) : [+m![4], +m![3], +m![1]];
   if (m && settings.order === "auto" && d <= 12 && month <= 12 && d !== month)
@@ -113,9 +113,9 @@ export function tuple(v: string[], keys: number[]) {
   return JSON.stringify(keys.length ? keys.map((i) => v[i]) : v);
 }
 export function scan(
-  t: Table,
+  table: Table,
   rows: RecordRow[],
-  s: Settings,
+  settings: Settings,
   skips: Set<string>,
   normalized = new Set<string>(),
 ) {
@@ -124,14 +124,14 @@ export function scan(
     duplicates: number[][] = [];
   let optionalBlanks = 0,
     incompleteKeys = 0;
-  const enabled = s.enabled;
+  const enabled = settings.enabled;
   const applicable =
     enabled.copy ||
-    (enabled.blank && s.required.some(Boolean)) ||
-    (enabled.space && s.trim.some(Boolean)) ||
-    (enabled.mail && s.types.includes("Email")) ||
-    (enabled.date && s.types.includes("Date")) ||
-    (enabled.phone && s.types.includes("Phone"));
+    (enabled.blank && settings.required.some(Boolean)) ||
+    (enabled.space && settings.trim.some(Boolean)) ||
+    (enabled.mail && settings.types.includes("Email")) ||
+    (enabled.date && settings.types.includes("Date")) ||
+    (enabled.phone && settings.types.includes("Phone"));
   const add = (
     r: RecordRow,
     col: number,
@@ -164,7 +164,7 @@ export function scan(
   for (const r of rows) {
     byId.set(r.id, r);
     if (enabled.copy) {
-      const k = tuple(r.values, s.keys);
+      const k = tuple(r.values, settings.keys);
       if (k === undefined) incompleteKeys++;
       else {
         let group = groups.get(k);
@@ -173,17 +173,17 @@ export function scan(
       }
     }
     r.values.forEach((v, i) => {
-      const type = s.types[i],
+      const type = settings.types[i],
         clean = v.trim();
       if (!clean) {
-        if (enabled.blank && s.required[i])
+        if (enabled.blank && settings.required[i])
           add(r, i, "blank", "Required field is empty.");
-        else if (!s.required[i]) optionalBlanks++;
+        else if (!settings.required[i]) optionalBlanks++;
         return;
       }
       if (
         enabled.space &&
-        s.trim[i] &&
+        settings.trim[i] &&
         ["Text", "Email", "Name"].includes(type) &&
         v !== clean
       ) {
@@ -209,11 +209,11 @@ export function scan(
           "Check the address format. Delivery hasn’t been tested.",
         );
       if (enabled.date && type === "Date") {
-        const to = normalized.has(r.id + ":" + i) ? v : dateText(v, s);
-        const cell = t.typed.get(r.id + ":" + i);
+        const to = normalized.has(r.id + ":" + i) ? v : dateText(v, settings);
+        const cell = table.typed.get(r.id + ":" + i);
         const warning =
           cell?.warning &&
-          t.rows[r.id - t.meta.options.header - 1]?.values[i] === v
+          table.rows[r.id - table.meta.options.header - 1]?.values[i] === v
             ? cell.warning
             : undefined;
         if (warning) add(r, i, "date", warning);
@@ -228,7 +228,7 @@ export function scan(
           add(r, i, "date", "Use the confirmed date format.", to, true);
       }
       if (enabled.phone && type === "Phone") {
-        if (!clean.startsWith("+") && !s.country) {
+        if (!clean.startsWith("+") && !settings.country) {
           add(
             r,
             i,
@@ -238,7 +238,7 @@ export function scan(
           return;
         }
         const phone = parsePhone(clean, {
-          defaultCountry: (s.country as CountryCode) || undefined,
+          defaultCountry: (settings.country as CountryCode) || undefined,
           extract: false,
         });
         if (!phone?.isValid() || phone.ext)
@@ -261,7 +261,7 @@ export function scan(
       for (const id of ids)
         add(
           byId.get(id)!,
-          s.keys.length === 1 ? s.keys[0] : -1,
+          settings.keys.length === 1 ? settings.keys[0] : -1,
           "copy",
           "Matches " +
             (ids.length - 1) +
@@ -278,16 +278,17 @@ export function scan(
       collision = new Set<number>(),
       used = new Map<string, number>();
     for (const x of issues)
-      if (x.safe && (!s.keys.length || s.keys.includes(x.col))) {
+      if (x.safe && (!settings.keys.length || settings.keys.includes(x.col))) {
         let v = proposed.get(x.row);
         if (!v) proposed.set(x.row, (v = byId.get(x.row)!.values.slice()));
         v[x.col] = x.proposed!;
         const single = byId.get(x.row)!.values.slice();
         single[x.col] = x.proposed!;
-        if (groups.has(tuple(single, s.keys) ?? "")) collision.add(x.row);
+        if (groups.has(tuple(single, settings.keys) ?? ""))
+          collision.add(x.row);
       }
     for (const [id, v] of proposed) {
-      const k = tuple(v, s.keys);
+      const k = tuple(v, settings.keys);
       if (!k) continue;
       const earlier = used.get(k);
       if (earlier !== undefined || groups.has(k)) {
@@ -300,7 +301,7 @@ export function scan(
       if (
         x.safe &&
         collision.has(x.row) &&
-        (!s.keys.length || s.keys.includes(x.col))
+        (!settings.keys.length || settings.keys.includes(x.col))
       ) {
         x.safe = false;
         x.why = "Could create a duplicate. Check the matching fields.";

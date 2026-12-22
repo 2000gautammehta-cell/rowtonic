@@ -14,8 +14,8 @@ export function writeFile(
   session: Session,
   cmd: Extract<Command, { op: "export" }>,
 ) {
-  const { table, settings: s, current, original } = session,
-    { meta: m } = table;
+  const { table, settings, current, original } = session,
+    { meta } = table;
   if (!current || !original) return fail("Run the checks before downloading.");
   const workbook = XLSX.utils.book_new();
   let size = 0;
@@ -42,7 +42,7 @@ export function writeFile(
     XLSX.utils.book_append_sheet(workbook, ws, name);
     return ws;
   };
-  const base = m.name
+  const base = meta.name
     .replace(/\.[^.]*$/, "")
     .replace(/[\\/:*?"<>|]/g, "_")
     .slice(0, 90);
@@ -51,18 +51,20 @@ export function writeFile(
     (cmd.format === "report" ? "-quality-report.xlsx" : "-clean." + cmd.format);
   if (cmd.format === "report") {
     const field = (i: number) =>
-      i < 0 ? "Entire row" : column(i) + (cmd.redact ? "" : " · " + m.cols[i]);
+      i < 0
+        ? "Entire row"
+        : column(i) + (cmd.redact ? "" : " · " + meta.cols[i]);
     const src = cmd.redact
       ? ["Hidden", "Hidden"]
-      : [m.name, m.sheets[m.options.sheet]];
+      : [meta.name, meta.sheets[meta.options.sheet]];
     const summary: Value[][] = [
       ["RowTonic quality report", "Result"],
       ["Source", src[0]],
       ["Worksheet", src[1]],
-      ["Header record", m.options.header],
+      ["Header record", meta.options.header],
       ["Original score", original.score ?? "No score"],
       ["Current score", current.stats.score ?? "No score"],
-      ["Original rows", m.count],
+      ["Original rows", meta.count],
       ["Remaining rows", current.stats.rows],
       ["Passing rows", current.stats.passed],
       ["Optional blanks", current.stats.optionalBlanks],
@@ -72,26 +74,28 @@ export function writeFile(
       ["Skipped findings", current.stats.skipped],
       ["Applied edits", session.log.length],
       ["Values", cmd.redact ? "Hidden" : "Included"],
-      ["Date order", s.order],
-      ["Date output", s.output],
-      ["Phone region", s.country || "International only"],
+      ["Date order", settings.order],
+      ["Date output", settings.output],
+      ["Phone region", settings.country || "International only"],
       [
         "Unique key",
-        s.keys.length ? s.keys.map(column).join(", ") : "Entire row",
+        settings.keys.length
+          ? settings.keys.map(column).join(", ")
+          : "Entire row",
       ],
     ];
     for (const k of rules)
       summary.push([
         labels[k],
-        s.enabled[k] ? current.stats.byRule[k].n : "Disabled",
+        settings.enabled[k] ? current.stats.byRule[k].n : "Disabled",
       ]);
-    s.types.forEach((v, i) =>
+    settings.types.forEach((v, i) =>
       summary.push([
         field(i),
         [
           v,
-          s.required[i] ? "required" : "optional",
-          s.trim[i] ? "trim" : "preserve",
+          settings.required[i] ? "required" : "optional",
+          settings.trim[i] ? "trim" : "preserve",
         ].join(" · "),
       ]),
     );
@@ -143,7 +147,7 @@ export function writeFile(
   } else {
     const rows = session.rows;
     if (cmd.format === "csv") {
-      const data = [m.cols, ...rows.map((r) => r.values)];
+      const data = [meta.cols, ...rows.map((r) => r.values)];
       for (let j = 0; j < data.length; j++)
         for (let i = 0; i < data[j].length; i++) {
           const v = data[j][i];
@@ -154,7 +158,7 @@ export function writeFile(
             fail(
               "Spreadsheet software may interpret " +
                 column(i) +
-                (j === 0 ? m.options.header : rows[j - 1].id) +
+                (j === 0 ? meta.options.header : rows[j - 1].id) +
                 " as a formula. Choose XLSX to preserve the text.",
             );
         }
@@ -169,8 +173,10 @@ export function writeFile(
         const raw = table.typed.get(r.id + ":" + i);
         if (
           !raw ||
-          table.rows[r.id - m.options.header - 1].values[i] !== v ||
-          ["ID", "Email", "Name", "Phone", "Notes", "Text"].includes(s.types[i])
+          table.rows[r.id - meta.options.header - 1].values[i] !== v ||
+          ["ID", "Email", "Name", "Phone", "Notes", "Text"].includes(
+            settings.types[i],
+          )
         )
           return v;
         if (raw.calendar) return v;
@@ -178,7 +184,7 @@ export function writeFile(
         return raw.value;
       }),
     );
-    const ws = add("Clean copy", [m.cols, ...body]);
+    const ws = add("Clean copy", [meta.cols, ...body]);
     for (const [pos, fmt] of formats) if (ws[pos]) ws[pos].z = fmt;
   }
   const buffer = XLSX.write(workbook, {

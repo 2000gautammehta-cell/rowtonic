@@ -183,7 +183,7 @@ test("six-row acceptance case, record filtering and undo", async () => {
     score: 33,
     safe: 1,
   });
-  s.run({ op: "navigate", at: { screen: 3, page: 0, filter: 5 } });
+  s.run({ op: "navigate", view: { screen: 3, page: 0, filter: 5 } });
   expect(s.snapshot().issues.map((x) => x.rule)).toEqual(["blank", "mail"]);
   s.run({ op: "batch" });
   expect(s.current!.stats).toMatchObject({ total: 4, score: 50, safe: 0 });

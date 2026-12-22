@@ -1,8 +1,8 @@
 import { createRoot } from "react-dom/client";
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "./app/useSession";
-import { B, Dialog, Icon } from "./ui/widgets";
-import { defaults, rules, labels, type Location } from "./contracts/types";
+import { Button, Dialog, Icon } from "./ui/widgets";
+import { defaults, rules, labels, type ViewState } from "./contracts/types";
 import { Preview, ImportOptions } from "./app/Preview";
 import { Review } from "./app/Review";
 import styles from "./app/Shell.module.css";
@@ -58,20 +58,20 @@ const titles = {
 };
 function App() {
   const {
-    state: { ready, s, busy, error, detail, toast },
+    state: { ready, snapshot, busy, error, detail, toast },
     send,
     start,
     boot,
     update,
     file,
-    last,
+    lastCommand,
   } = useSession();
-  const [overlay, set] = useState<keyof typeof titles>(),
-    [drag, dragSet] = useState(false),
+  const [overlay, setOverlay] = useState<keyof typeof titles>(),
+    [isDragging, setDragging] = useState(false),
     input = useRef<HTMLInputElement>(null);
-  const step = s?.at.screen ?? 0;
+  const step = snapshot?.view.screen ?? 0;
   function close() {
-    set(undefined);
+    setOverlay(undefined);
     update({ detail: undefined, error: "" });
   }
   function cancel() {
@@ -80,13 +80,13 @@ function App() {
   }
   function navigate(i: number) {
     if (step === i) return;
-    if (!i) set("home");
-    else if (i === 1 && s?.undo) set("settings");
+    if (!i) setOverlay("home");
+    else if (i === 1 && snapshot?.undo) setOverlay("settings");
     else if (i === 1) send({ op: "settings" });
     else
       send({
         op: "navigate",
-        at: { screen: i as Location["screen"], page: 0, filter: "all" },
+        view: { screen: i as ViewState["screen"], page: 0, filter: "all" },
       });
   }
   useEffect(() => {
@@ -112,11 +112,11 @@ function App() {
       e.preventDefault();
       e.returnValue = true;
     };
-    if (s?.changed) window.addEventListener("beforeunload", leave);
+    if (snapshot?.changed) window.addEventListener("beforeunload", leave);
     return () => window.removeEventListener("beforeunload", leave);
-  }, [s?.changed]);
+  }, [snapshot?.changed]);
   const demo = (
-    <B
+    <Button
       disabled={!ready}
       ico="demo"
       onClick={() => {
@@ -125,19 +125,19 @@ function App() {
       }}
     >
       Try a sample
-    </B>
+    </Button>
   );
   const help = (
-    <B
+    <Button
       className="link"
       ico={step ? "help" : undefined}
-      onClick={() => set("help")}
+      onClick={() => setOverlay("help")}
     >
       {step ? "Help" : "FAQs"}
-    </B>
+    </Button>
   );
   function openFile(f?: File) {
-    dragSet(false);
+    setDragging(false);
     if (f && ready && !busy && !step) start(f);
   }
   return (
@@ -153,48 +153,48 @@ function App() {
             RowTonic
           </button>
           <nav className="nav">
-            {s ? (
+            {snapshot ? (
               <>
-                <span className="file">{s.meta.name}</span>
+                <span className="file">{snapshot.meta.name}</span>
                 {help}
-                <B className="link" onClick={() => set("home")}>
+                <Button className="link" onClick={() => setOverlay("home")}>
                   Start over
-                </B>
+                </Button>
               </>
             ) : (
               <>
-                <B className="link" onClick={() => set("how")}>
+                <Button className="link" onClick={() => setOverlay("how")}>
                   How it works
-                </B>
+                </Button>
                 {help}
-                <B
+                <Button
                   className="link trust"
                   ico="shield"
-                  onClick={() => set("privacy")}
+                  onClick={() => setOverlay("privacy")}
                 >
                   Private by design
-                </B>
+                </Button>
               </>
             )}
           </nav>
         </div>
       </header>
       <main
-        className={drag ? "drag" : ""}
+        className={isDragging ? "drag" : ""}
         onDragOver={(e) => {
           e.preventDefault();
-          if (!step && ready) dragSet(true);
+          if (!step && ready) setDragging(true);
         }}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node))
-            dragSet(false);
+            setDragging(false);
         }}
         onDrop={(e) => {
           e.preventDefault();
           openFile(e.dataTransfer.files[0]);
         }}
       >
-        <div hidden={!!s}>
+        <div hidden={!!snapshot}>
           <section className="hero wrap">
             <div>
               <h1 tabIndex={-1}>
@@ -207,14 +207,14 @@ function App() {
                 Preview every change before you save.
               </p>
               <div className="actions">
-                <B
+                <Button
                   ico="upload"
                   className="btn main"
                   disabled={!ready}
                   onClick={() => input.current?.click()}
                 >
                   Choose file
-                </B>
+                </Button>
                 {demo}
               </div>
               <div className="small">
@@ -241,7 +241,7 @@ function App() {
             </div>
           </section>
         </div>
-        {s && (
+        {snapshot && (
           <>
             <nav className="stages" aria-label="Cleaning steps">
               {["Open", "Preview", "Quality", "Clean", "Results"].flatMap(
@@ -252,7 +252,7 @@ function App() {
                     aria-current={i === step ? "step" : undefined}
                     key={i}
                     onClick={() => navigate(i)}
-                    disabled={i > 1 && !s.current}
+                    disabled={i > 1 && !snapshot.current}
                   >
                     <b>{i < step ? <Icon name="check" /> : i + 1}</b>
                     {name}
@@ -263,17 +263,17 @@ function App() {
             <section className="shell wrap">
               {step === 1 ? (
                 <Preview
-                  s={s}
-                  key={JSON.stringify(s.meta.options)}
+                  snapshot={snapshot}
+                  key={JSON.stringify(snapshot.meta.options)}
                   send={send}
                   reopen={(options) => start(file.current, options)}
                 />
               ) : (
                 <Review
-                  s={s}
+                  snapshot={snapshot}
                   send={send}
                   clear={close}
-                  scoreHelp={() => set("score")}
+                  scoreHelp={() => setOverlay("score")}
                   detail={detail}
                 />
               )}
@@ -290,7 +290,7 @@ function App() {
         >
           GitHub
         </a>
-        <button onClick={() => set("privacy")}>
+        <button onClick={() => setOverlay("privacy")}>
           Privacy &amp; file handling
         </button>
       </footer>
@@ -310,7 +310,7 @@ function App() {
           <div className={styles.busy} role="status">
             <h2>{busy}</h2>
             <p>Working locally in this tab.</p>
-            <B onClick={() => set("cancel")}>Cancel</B>
+            <Button onClick={() => setOverlay("cancel")}>Cancel</Button>
           </div>
         </div>
       )}
@@ -347,22 +347,24 @@ function App() {
             <>
               <p>{faq[2][1]}</p>
               <p>
-                {s?.current?.passed} of {s?.current?.rows} rows pass. The checks
-                can’t establish whether the information is true.
+                {snapshot?.current?.passed} of {snapshot?.current?.rows} rows
+                pass. The checks can’t establish whether the information is
+                true.
               </p>
-              {s && (
+              {snapshot && (
                 <>
                   <h3>Selected checks</h3>
                   <p>
                     {rules
-                      .filter((k) => s.settings.enabled[k])
+                      .filter((k) => snapshot.settings.enabled[k])
                       .map((k) => labels[k])
                       .join(", ")}
                   </p>
                   <p>
                     Matching fields ·{" "}
-                    {s.settings.keys.map((i) => s.meta.cols[i]).join(", ") ||
-                      "Entire row"}
+                    {snapshot.settings.keys
+                      .map((i) => snapshot.meta.cols[i])
+                      .join(", ") || "Entire row"}
                   </p>
                 </>
               )}
@@ -386,8 +388,8 @@ function App() {
                     : "Download your work first. Starting over clears edits and undo history."}
               </p>
               <div className="actions">
-                <B onClick={close}>Go back</B>
-                <B
+                <Button onClick={close}>Go back</Button>
+                <Button
                   className="btn main"
                   onClick={() => {
                     if (overlay === "settings") {
@@ -401,7 +403,7 @@ function App() {
                     : overlay === "cancel"
                       ? "Stop and reset"
                       : "Start over"}
-                </B>
+                </Button>
               </div>
             </>
           )}
@@ -410,7 +412,7 @@ function App() {
       {error && (
         <Dialog
           title={
-            last.current?.op === "open"
+            lastCommand.current?.op === "open"
               ? "Check your file"
               : "Action incomplete"
           }
@@ -418,14 +420,14 @@ function App() {
         >
           <p>{error}</p>
           {ready &&
-          last.current?.op === "open" &&
+          lastCommand.current?.op === "open" &&
           file.current &&
           /\.(xlsx|csv)$/i.test(file.current.name) &&
           file.current.size > 0 &&
           file.current.size <= 10000000 ? (
             <ImportOptions
               filename={file.current.name}
-              opt={last.current.options ?? defaults}
+              opt={lastCommand.current.options ?? defaults}
               apply={(opt) => {
                 close();
                 start(file.current, opt);
@@ -433,9 +435,9 @@ function App() {
             />
           ) : (
             <div className="actions">
-              <B onClick={ready ? close : cancel}>
+              <Button onClick={ready ? close : cancel}>
                 {ready ? "Close" : "Reset"}
-              </B>
+              </Button>
             </div>
           )}
         </Dialog>

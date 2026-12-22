@@ -6,8 +6,8 @@ import {
 } from "react";
 import { shapes } from "./icons";
 import { column, type Meta } from "../contracts/types";
-export const many = (n: number, s: string) =>
-  n + " " + s + (n === 1 ? "" : s.endsWith("x") ? "es" : "s");
+export const many = (n: number, noun: string) =>
+  n + " " + noun + (n === 1 ? "" : noun.endsWith("x") ? "es" : "s");
 export const colName = (m: Meta, i: number) =>
   i < 0 ? "Full row" : column(i) + " · " + (m.cols[i] || "Untitled");
 export function Icon({ name }: { name: keyof typeof shapes }) {
@@ -25,7 +25,7 @@ export function Icon({ name }: { name: keyof typeof shapes }) {
     </svg>
   );
 }
-export function B({
+export function Button({
   ico,
   className = "btn",
   children,
@@ -101,12 +101,12 @@ export function Pager({
   page,
   n,
   size,
-  set,
+  onChange,
 }: {
   page: number;
   n: number;
   size: number;
-  set: (p: number) => void;
+  onChange: (p: number) => void;
 }) {
   if (!n) return null;
   return (
@@ -116,20 +116,20 @@ export function Pager({
       </span>
       {n > size && (
         <div className="row">
-          <B
+          <Button
             className="btn tiny"
             disabled={!page}
-            onClick={() => set(page - 1)}
+            onClick={() => onChange(page - 1)}
           >
             Previous
-          </B>
-          <B
+          </Button>
+          <Button
             className="btn tiny"
             disabled={(page + 1) * size >= n}
-            onClick={() => set(page + 1)}
+            onClick={() => onChange(page + 1)}
           >
             Next
-          </B>
+          </Button>
         </div>
       )}
     </div>
@@ -183,7 +183,12 @@ export function Dialog({
       <section className="pad">
         <div className="flex">
           <h2 id="dialog-title">{title}</h2>
-          <B aria-label="Close" className="close" ico="close" onClick={close} />
+          <Button
+            aria-label="Close"
+            className="close"
+            ico="close"
+            onClick={close}
+          />
         </div>
         {children}
       </section>
@@ -193,18 +198,18 @@ export function Dialog({
 export function Field({
   label,
   value,
-  set,
+  onChange,
   options,
 }: {
   label: string;
   value: string;
-  set: (val: string) => void;
+  onChange: (val: string) => void;
   options: string[][];
 }) {
   return (
     <label className="control">
       {label}
-      <select value={value} onChange={(e) => set(e.target.value)}>
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map(([id, text]) => (
           <option key={id} value={id}>
             {text || id}
@@ -216,11 +221,11 @@ export function Field({
 }
 export function Toggle({
   checked,
-  set,
+  onChange,
   children,
 }: {
   checked: boolean;
-  set: (v: boolean) => void;
+  onChange: (v: boolean) => void;
   children: ReactNode;
 }) {
   return (
@@ -228,7 +233,7 @@ export function Toggle({
       <input
         type="checkbox"
         checked={checked}
-        onChange={(e) => set(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
       />
       {children}
     </label>

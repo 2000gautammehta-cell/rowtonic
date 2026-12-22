@@ -117,10 +117,10 @@ export type Counts = {
   byRule: Record<Rule, { n: number; safe: number }>;
 };
 export type Filter = number | "all" | "safe" | "review" | "skipped" | Rule;
-export type Location = { screen: 1 | 2 | 3 | 4; page: number; filter: Filter };
+export type ViewState = { screen: 1 | 2 | 3 | 4; page: number; filter: Filter };
 export type Snapshot = {
   notes: Record<string, string>;
-  at: Location;
+  view: ViewState;
   revision: number;
   meta: Meta;
   settings: Settings;
@@ -136,7 +136,7 @@ export type Snapshot = {
 export type Command =
   | { op: "open"; file?: File; options: SourceOptions }
   | { op: "scan"; settings: Settings }
-  | { op: "navigate"; at: Location }
+  | { op: "navigate"; view: ViewState }
   | { op: "preview"; page: number }
   | { op: "compare"; id: string; page: number }
   | { op: "skip" | "apply" | "remove"; id: string }

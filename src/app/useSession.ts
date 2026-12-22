@@ -10,7 +10,7 @@ import { defaults, limits } from "../contracts/types";
 type State = {
   ready: boolean;
   busy: string;
-  s?: Snapshot;
+  snapshot?: Snapshot;
   error: string;
   detail?: Reply;
   toast: string;
@@ -21,25 +21,25 @@ export function useSession() {
     (v: State, d: Partial<State>) => ({ ...v, ...d }),
     idle,
   );
-  const agent = useRef<Worker | null>(null),
-    seq = useRef(0),
-    last = useRef<Command | undefined>(undefined),
+  const workerRef = useRef<Worker | null>(null),
+    requestId = useRef(0),
+    lastCommand = useRef<Command | undefined>(undefined),
     file = useRef<File | undefined>(undefined);
-  const activeId = useRef(0),
+  const activeSessionId = useRef(0),
     busy = useRef(false),
     sessionId = useRef(0);
   function boot() {
-    agent.current?.terminate();
+    workerRef.current?.terminate();
     busy.current = false;
-    seq.current++;
-    last.current = undefined;
+    requestId.current++;
+    lastCommand.current = undefined;
     file.current = undefined;
-    update({ ...idle, s: undefined, detail: undefined });
+    update({ ...idle, snapshot: undefined, detail: undefined });
     // The bundle contains the worker so a hard cancellation also works offline.
     const worker = new LocalEngine();
-    agent.current = worker;
+    workerRef.current = worker;
     worker.onerror = () => {
-      if (worker !== agent.current) return;
+      if (worker !== workerRef.current) return;
       busy.current = false;
       update({
         busy: "",
@@ -49,22 +49,23 @@ export function useSession() {
       });
     };
     worker.onmessage = ({ data: r }: MessageEvent<Reply>) => {
-      if (worker !== agent.current) return;
+      if (worker !== workerRef.current) return;
       if ("progress" in r) {
         update({ ready: true });
         return;
       }
-      if (r.request !== seq.current) return;
+      if (r.request !== requestId.current) return;
       busy.current = false;
       update({ busy: "" });
       if ("error" in r) {
-        if (last.current?.op === "open") sessionId.current = activeId.current;
+        if (lastCommand.current?.op === "open")
+          sessionId.current = activeSessionId.current;
         update({ error: r.error });
         return;
       }
       if ("snapshot" in r) {
-        const op = last.current?.op;
-        if (op === "open") activeId.current = sessionId.current;
+        const op = lastCommand.current?.op;
+        if (op === "open") activeSessionId.current = sessionId.current;
         const toast =
           op === "undo"
             ? "Last action undone"
@@ -77,7 +78,7 @@ export function useSession() {
                   : op === "edit" || op === "apply"
                     ? "Change applied"
                     : "";
-        update({ s: r.snapshot, detail: undefined, toast });
+        update({ snapshot: r.snapshot, detail: undefined, toast });
       } else if ("buffer" in r) {
         const a = document.createElement("a");
         const mime = r.filename.endsWith(".csv")
@@ -96,7 +97,7 @@ export function useSession() {
   }
   useEffect(() => {
     boot();
-    return () => agent.current?.terminate();
+    return () => workerRef.current?.terminate();
   }, []);
   useEffect(() => {
     if (!state.toast) return;
@@ -106,7 +107,7 @@ export function useSession() {
   async function send(cmd: Command) {
     if (!state.ready || busy.current) return;
     busy.current = true;
-    last.current = cmd;
+    lastCommand.current = cmd;
     update({
       busy:
         cmd.op === "open"
@@ -119,10 +120,10 @@ export function useSession() {
       error: "",
       toast: "",
     });
-    const request = ++seq.current;
-    const worker = agent.current;
+    const request = ++requestId.current;
+    const worker = workerRef.current;
     if (!worker) return;
-    const revision = state.s?.revision ?? 0;
+    const revision = state.snapshot?.revision ?? 0;
     if (cmd.op !== "open") {
       worker.postMessage({
         request,
@@ -144,7 +145,7 @@ export function useSession() {
       const source = f
         ? { name: f.name, bytes: await f.arrayBuffer() }
         : undefined;
-      if (worker !== agent.current || seq.current !== request) return;
+      if (worker !== workerRef.current || requestId.current !== request) return;
       sessionId.current = request;
       worker.postMessage(
         {
@@ -156,9 +157,9 @@ export function useSession() {
         source ? [source.bytes] : [],
       );
     } catch {
-      if (worker !== agent.current || seq.current !== request) return;
+      if (worker !== workerRef.current || requestId.current !== request) return;
       busy.current = false;
-      sessionId.current = activeId.current;
+      sessionId.current = activeSessionId.current;
       update({
         busy: "",
         error:
@@ -170,5 +171,5 @@ export function useSession() {
     file.current = f;
     send({ op: "open", file: f, options });
   }
-  return { state, send, start, boot, update, file, last };
+  return { state, send, start, boot, update, file, lastCommand };
 }

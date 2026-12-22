@@ -4,7 +4,7 @@ import {
   limits,
   fail,
   type Table,
-  type Location,
+  type ViewState,
   type Snapshot,
   type Settings,
   type Counts,
@@ -25,7 +25,7 @@ export class Session {
   original?: Counts;
   current?: ReturnType<typeof scan>;
   revision = 0;
-  at: Location = { screen: 1, page: 0, filter: "all" };
+  view: ViewState = { screen: 1, page: 0, filter: "all" };
   private readonly skipped = new Set<string>();
   private readonly normalized = new Set<string>();
   private readonly edits = new Map<number, Map<number, string>>();
@@ -204,17 +204,17 @@ export class Session {
         this.settings = cmd.settings;
         this.current = result;
         this.original = result.stats;
-        this.at = { screen: 2, filter: "all", page: 0 };
+        this.view = { screen: 2, filter: "all", page: 0 };
         break;
       }
       case "settings":
         this.clear();
         this.original = undefined;
         this.current = undefined;
-        this.at = { screen: 1, page: 0, filter: "all" };
+        this.view = { screen: 1, page: 0, filter: "all" };
         break;
       case "navigate":
-        this.at = cmd.at;
+        this.view = cmd.view;
         break;
       case "reset":
         this.clear();
@@ -224,7 +224,7 @@ export class Session {
           this.settings,
           this.skipped,
         );
-        this.at = { screen: 3, page: 0, filter: "all" };
+        this.view = { screen: 3, page: 0, filter: "all" };
         break;
       case "preview":
         return {
@@ -252,7 +252,7 @@ export class Session {
       }
       case "batch":
         this.transact(this.safe, "batch");
-        this.at = { screen: 3, page: 0, filter: "all" };
+        this.view = { screen: 3, page: 0, filter: "all" };
         break;
       case "undo":
         this.transact([], "undo");
@@ -268,7 +268,7 @@ export class Session {
     return { snapshot: this.snapshot() };
   }
   snapshot(): Snapshot {
-    const { screen, filter } = this.at;
+    const { screen, filter } = this.view;
     const data = screen === 1 ? this.table.rows : [];
     const issues =
       screen === 3
@@ -287,14 +287,14 @@ export class Session {
         : [];
     const history = screen === 4 ? this.log : [];
     const shown = data.length + issues.length + history.length;
-    this.at = {
-      ...this.at,
+    this.view = {
+      ...this.view,
       page: Math.min(
-        this.at.page,
+        this.view.page,
         Math.max(0, Math.ceil(shown / limits.page) - 1),
       ),
     };
-    const start = this.at.page * limits.page;
+    const start = this.view.page * limits.page;
     const chunk = <T>(v: T[]) => v.slice(start, start + limits.page);
     const notes: Record<string, string> = {};
     if (this.table.annotations.size)
@@ -306,7 +306,7 @@ export class Session {
         });
     return {
       notes,
-      at: this.at,
+      view: this.view,
       revision: this.revision,
       meta: this.table.meta,
       settings: this.settings,

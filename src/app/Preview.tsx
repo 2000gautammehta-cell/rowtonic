@@ -12,7 +12,7 @@ import {
   type Kind,
 } from "../contracts/types";
 import {
-  B,
+  Button,
   Title,
   Grid,
   Notice,
@@ -26,7 +26,7 @@ import {
 declare const __PHONE_REGIONS__: string[];
 const display = new Intl.DisplayNames(["en"], { type: "region" });
 const countries = __PHONE_REGIONS__
-  .map((c) => [c, display.of(c) || c])
+  .map((code) => [code, display.of(code) || code])
   .sort((a, b) => a[1].localeCompare(b[1]));
 export function ImportOptions({
   opt,
@@ -37,9 +37,9 @@ export function ImportOptions({
   opt: SourceOptions;
   meta?: Meta;
   filename: string;
-  apply: (o: SourceOptions) => void;
+  apply: (sourceOptions: SourceOptions) => void;
 }) {
-  const [o, set] = useState(opt);
+  const [sourceOptions, setSourceOptions] = useState(opt);
   const csv = /\.csv$/i.test(filename);
   return (
     <>
@@ -51,8 +51,10 @@ export function ImportOptions({
         <>
           <Field
             label="Text encoding"
-            value={o.encoding}
-            set={(encoding) => set({ ...o, encoding })}
+            value={sourceOptions.encoding}
+            onChange={(encoding) =>
+              setSourceOptions({ ...sourceOptions, encoding })
+            }
             options={[
               ["auto", "Detect automatically"],
               ["utf-8", "UTF-8"],
@@ -65,8 +67,10 @@ export function ImportOptions({
           />
           <Field
             label="Separator"
-            value={o.delimiter}
-            set={(delimiter) => set({ ...o, delimiter })}
+            value={sourceOptions.delimiter}
+            onChange={(delimiter) =>
+              setSourceOptions({ ...sourceOptions, delimiter })
+            }
             options={[
               ["auto", "Detect automatically"],
               [",", "Comma"],
@@ -79,9 +83,9 @@ export function ImportOptions({
       ) : meta ? (
         <Field
           label="Worksheet"
-          value={String(o.sheet)}
-          set={(v) => set({ ...o, sheet: +v })}
-          options={meta.sheets.map((s, i) => [String(i), s])}
+          value={String(sourceOptions.sheet)}
+          onChange={(v) => setSourceOptions({ ...sourceOptions, sheet: +v })}
+          options={meta.sheets.map((sheetName, i) => [String(i), sheetName])}
         />
       ) : (
         <label className="control">
@@ -89,8 +93,10 @@ export function ImportOptions({
           <input
             type="number"
             min={1}
-            value={o.sheet + 1 || ""}
-            onChange={(e) => set({ ...o, sheet: +e.target.value - 1 })}
+            value={sourceOptions.sheet + 1 || ""}
+            onChange={(e) =>
+              setSourceOptions({ ...sourceOptions, sheet: +e.target.value - 1 })
+            }
           />
         </label>
       )}
@@ -99,68 +105,71 @@ export function ImportOptions({
         <input
           type="number"
           min={1}
-          value={o.header || ""}
-          onChange={(e) => set({ ...o, header: +e.target.value })}
+          value={sourceOptions.header || ""}
+          onChange={(e) =>
+            setSourceOptions({ ...sourceOptions, header: +e.target.value })
+          }
         />
       </label>
       <div className="actions">
-        <B className="btn main" onClick={() => apply(o)}>
+        <Button className="btn main" onClick={() => apply(sourceOptions)}>
           Reload preview
-        </B>
+        </Button>
       </div>
     </>
   );
 }
 export function Preview({
-  s,
+  snapshot,
   send,
   reopen,
 }: {
-  s: Snapshot;
+  snapshot: Snapshot;
   send: (cmd: Command) => void;
   reopen: (options: SourceOptions) => void;
 }) {
-  const m = s.meta,
-    [c, set] = useState(s.settings),
+  const meta = snapshot.meta,
+    [settings, setSettings] = useState(snapshot.settings),
     [options, setOptions] = useState(""),
-    [confirmed, confirm] = useState(false);
-  const change = (next: Partial<Settings>) => set({ ...c, ...next });
+    [confirmed, setConfirmed] = useState(false);
+  const change = (next: Partial<Settings>) =>
+    setSettings({ ...settings, ...next });
   const check = (
-    <B
+    <Button
       className="btn main"
       ico="scan"
-      disabled={m.needsConfirmation && !confirmed}
-      onClick={() => send({ op: "scan", settings: c })}
+      disabled={meta.needsConfirmation && !confirmed}
+      onClick={() => send({ op: "scan", settings })}
     >
       Check data
-    </B>
+    </Button>
   );
   const setType = (i: number, t: Kind) => {
-    const a = c.types.slice(),
-      trim = c.trim.slice();
+    const a = settings.types.slice(),
+      trim = settings.trim.slice();
     a[i] = t;
     trim[i] = ["Text", "Name", "Email"].includes(t);
     change({ types: a, trim });
   };
   const required = options === "Required fields",
     key = options === "Match duplicates by";
-  const badge = m.encoding
-    ? m.encoding.toUpperCase() +
+  const badge = meta.encoding
+    ? meta.encoding.toUpperCase() +
       " · " +
       ({ ",": "Comma", ";": "Semicolon", "\t": "Tab", "|": "Vertical bar" }[
-        m.delimiter
-      ] || m.delimiter)
-    : m.sheets[m.options.sheet];
+        meta.delimiter
+      ] || meta.delimiter)
+    : meta.sheets[meta.options.sheet];
   return (
     <>
       <Title
         h="Preview your file"
         description={
-          m.name +
+          meta.name +
           " · " +
-          many(m.count, "row") +
+          many(meta.count, "row") +
           " · " +
-          many(m.cols.length, "column")
+          many(meta.cols.length, "column")
         }
       >
         {check}
@@ -173,29 +182,29 @@ export function Preview({
                 <h2>Column types</h2>
                 <p>Check the suggested types before scanning.</p>
               </div>
-              {!m.sample && (
-                <B
+              {!meta.sample && (
+                <Button
                   className="btn tiny"
                   ico="edits"
                   onClick={() => setOptions("File settings")}
                 >
                   File settings
-                </B>
+                </Button>
               )}
             </div>
             <div className="sourcebar">
-              {badge} · Header row {m.options.header}
+              {badge} · Header row {meta.options.header}
             </div>
             <Grid
               className="preview"
               heads={[
                 "Row",
-                ...m.cols.map((_, i) => (
+                ...meta.cols.map((_, i) => (
                   <>
-                    {colName(m, i)}
+                    {colName(meta, i)}
                     <select
-                      aria-label={colName(m, i) + " type"}
-                      value={c.types[i]}
+                      aria-label={colName(meta, i) + " type"}
+                      value={settings.types[i]}
                       onChange={(e) => setType(i, e.target.value as Kind)}
                     >
                       {types.map((t) => (
@@ -206,14 +215,14 @@ export function Preview({
                 )),
               ]}
             >
-              {s.data.map((r) => (
+              {snapshot.data.map((r) => (
                 <tr key={r.id}>
                   <td>{r.id}</td>
                   {r.values.map((v, i) => (
                     <td key={i}>
                       {v.trim() ? v : <span className="tag warn">Empty</span>}
-                      {s.notes[r.id + ":" + i] && (
-                        <small>{s.notes[r.id + ":" + i]}</small>
+                      {snapshot.notes[r.id + ":" + i] && (
+                        <small>{snapshot.notes[r.id + ":" + i]}</small>
                       )}
                     </td>
                   ))}
@@ -221,17 +230,19 @@ export function Preview({
               ))}
             </Grid>
             <Pager
-              n={m.count}
-              page={s.at.page}
+              n={meta.count}
+              page={snapshot.view.page}
               size={limits.page}
-              set={(page) => send({ op: "navigate", at: { ...s.at, page } })}
+              onChange={(page) =>
+                send({ op: "navigate", view: { ...snapshot.view, page } })
+              }
             />
           </section>
           <Notice>
             IDs stay as text so codes like 00042 keep their zeros. Scroll the
             table to check more columns.
           </Notice>
-          {m.notes.map((n) => (
+          {meta.notes.map((n) => (
             <Notice key={n} warn>
               {n}
             </Notice>
@@ -241,75 +252,80 @@ export function Preview({
           <h2>Import settings</h2>
           <div className="control">
             Match duplicates by
-            <B
+            <Button
               className="btn tiny wide"
               onClick={() => setOptions("Match duplicates by")}
             >
-              {c.keys.length === 0
+              {settings.keys.length === 0
                 ? "Entire row"
-                : c.keys.length === 1
-                  ? colName(m, c.keys[0])
-                  : many(c.keys.length, "column")}
-            </B>
+                : settings.keys.length === 1
+                  ? colName(meta, settings.keys[0])
+                  : many(settings.keys.length, "column")}
+            </Button>
           </div>
-          {c.types.includes("Date") && (
+          {settings.types.includes("Date") && (
             <>
               <Field
                 label="Dates in this file"
-                value={c.order}
+                value={settings.order}
                 options={[
                   ["auto", "Ask if unclear"],
                   ["dmy", "Day / month / year"],
                   ["mdy", "Month / day / year"],
                 ]}
-                set={(v) => change({ order: v as Settings["order"] })}
+                onChange={(v) => change({ order: v as Settings["order"] })}
               />
               <Field
                 label="Preferred date format"
-                value={c.output}
+                value={settings.output}
                 options={[
                   ["iso", "YYYY-MM-DD"],
                   ["dmy", "DD/MM/YYYY"],
                   ["mdy", "MM/DD/YYYY"],
                 ]}
-                set={(v) => change({ output: v as Settings["output"] })}
+                onChange={(v) => change({ output: v as Settings["output"] })}
               />
             </>
           )}
-          {c.types.includes("Phone") && (
+          {settings.types.includes("Phone") && (
             <Field
               label="Phone country or region"
               options={[["", "International numbers only"], ...countries]}
-              value={c.country}
-              set={(country) => change({ country })}
+              value={settings.country}
+              onChange={(country) => change({ country })}
             />
           )}
           <div className="control">
             Required fields
-            <B
+            <Button
               className="btn tiny wide"
               onClick={() => setOptions("Required fields")}
             >
-              {c.required.filter(Boolean).length} selected
-            </B>
+              {settings.required.filter(Boolean).length} selected
+            </Button>
           </div>
           <h3 className="gap">What to check</h3>
           {rules.map((k) => (
             <Toggle
               key={k}
-              checked={c.enabled[k]}
-              set={(v) => change({ enabled: { ...c.enabled, [k]: v } })}
+              checked={settings.enabled[k]}
+              onChange={(v) =>
+                change({ enabled: { ...settings.enabled, [k]: v } })
+              }
             >
               {labels[k]}
             </Toggle>
           ))}
-          {c.enabled.space && (
-            <B className="txt gap" onClick={() => setOptions("Trim spaces in")}>
+          {settings.enabled.space && (
+            <Button
+              className="txt gap"
+              onClick={() => setOptions("Trim spaces in")}
+            >
               Choose text columns
-            </B>
+            </Button>
           )}
-          {m.needsConfirmation && (
-            <Toggle checked={confirmed} set={confirm}>
+          {meta.needsConfirmation && (
+            <Toggle checked={confirmed} onChange={setConfirmed}>
               I reviewed the warnings and accept a values-only copy.
             </Toggle>
           )}
@@ -320,12 +336,12 @@ export function Preview({
         <Dialog title={options} close={() => setOptions("")}>
           {options === "File settings" ? (
             <ImportOptions
-              opt={m.options}
-              meta={m}
-              filename={m.name}
-              apply={(o) => {
+              opt={meta.options}
+              meta={meta}
+              filename={meta.name}
+              apply={(sourceOptions) => {
                 setOptions("");
-                reopen(o);
+                reopen(sourceOptions);
               }}
             />
           ) : (
@@ -337,40 +353,44 @@ export function Preview({
                     ? "Flag empty values in these fields."
                     : "Only spaces before or after text are removed. IDs and notes stay protected."}
               </p>
-              {m.cols.map((_, i) =>
+              {meta.cols.map((_, i) =>
                 !key &&
                 !required &&
-                !["Text", "Email", "Name"].includes(c.types[i]) ? null : (
+                !["Text", "Email", "Name"].includes(
+                  settings.types[i],
+                ) ? null : (
                   <Toggle
                     key={i}
                     checked={
                       key
-                        ? c.keys.includes(i)
-                        : (required ? c.required : c.trim)[i]
+                        ? settings.keys.includes(i)
+                        : (required ? settings.required : settings.trim)[i]
                     }
-                    set={(v) => {
+                    onChange={(v) => {
                       if (key)
                         change({
                           keys: v
-                            ? [...c.keys, i]
-                            : c.keys.filter((x) => x !== i),
+                            ? [...settings.keys, i]
+                            : settings.keys.filter((x) => x !== i),
                         });
                       else {
                         const prop = required ? "required" : "trim";
                         change({
-                          [prop]: c[prop].map((old, j) => (j === i ? v : old)),
+                          [prop]: settings[prop].map((old, j) =>
+                            j === i ? v : old,
+                          ),
                         });
                       }
                     }}
                   >
-                    {colName(m, i)}
+                    {colName(meta, i)}
                   </Toggle>
                 ),
               )}
               <div className="actions">
-                <B className="btn main" onClick={() => setOptions("")}>
+                <Button className="btn main" onClick={() => setOptions("")}>
                   Done
-                </B>
+                </Button>
               </div>
             </>
           )}
