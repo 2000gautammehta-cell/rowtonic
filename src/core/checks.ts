@@ -13,7 +13,11 @@ import {
 } from "../contracts/types";
 export function infer(t: Table): Settings {
   const types: Kind[] = t.meta.cols.map((c, i) => {
-    const name = c.replace(/[_-]/g, " ");
+    // Only tokenize the lookup string. Preview and export keep the original headers.
+    const name = c
+      .replace(/[_-]/g, " ")
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2");
     if (
       /\b(id|code|sku|pin|zip|iban|passport|postal|account|postcode|serial|reference)\b/i.test(
         name,

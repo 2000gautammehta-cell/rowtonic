@@ -246,3 +246,35 @@ test("reject over-limit rows or findings without a partial result", async () => 
   expect(() => start(s)).toThrow(/60,000/);
   expect(s.current).toBeUndefined();
 });
+
+test("mixed-case headers drive required fields and the duplicate key", async () => {
+  const header = "firstName,customerId,DateOfBirth";
+  const session = start(await csv(header + "\n,42,27/08/1994\nMia,42,invalid"));
+  expect(session.settings.types).toEqual(["Name", "ID", "Date"]);
+  expect(session.settings.required).toEqual([true, true, false]);
+  expect(session.settings.keys).toEqual([1]);
+  expect(session.current!.duplicates).toEqual([[2, 3]]);
+  expect(session.current!.issues).toContainEqual(
+    expect.objectContaining({ row: 2, col: 0, rule: "blank" }),
+  );
+  expect(session.table.meta.cols).toEqual(header.split(","));
+});
+
+test("acronyms, existing separators and whole words keep their meaning", async () => {
+  const session = await csv(
+    "customerID,IDNumber,DOBValue,phoneNumber,first_name,last-name,SKU,candidate,identity,surname\n" +
+      "abc,def,x,x,x,x,x,x,x,x",
+  );
+  expect(session.settings.types).toEqual([
+    "ID",
+    "ID",
+    "Date",
+    "Phone",
+    "Name",
+    "Name",
+    "ID",
+    "Text",
+    "Text",
+    "Text",
+  ]);
+});
