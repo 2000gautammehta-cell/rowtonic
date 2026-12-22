@@ -1,0 +1,10 @@
+node_modules/
+dist/
+playwright-report/
+test-results/
+.sites-runtime/
+.env*
+coverage/
+*.log
+/.openai/
+/node_modules

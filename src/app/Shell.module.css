@@ -1,0 +1,146 @@
+.preserve {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #eff9f4dc;
+  display: grid;
+  place-items: center;
+}
+.busy {
+  background: white;
+  padding: 32px;
+  border-radius: 18px;
+  box-shadow: 0 18px 58px #183a3529;
+  text-align: center;
+  max-width: min(420px, 90%);
+}
+.busy p {
+  margin: 12px 0;
+}
+:global(#root) {
+  display: flex;
+  min-height: 100svh;
+  flex: 1;
+  flex-direction: column;
+}
+:global(.preview) :is(th, td):first-child {
+  min-width: 62px;
+}
+:global(.preview) thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+:global(.scroll) {
+  max-height: 60vh;
+}
+:global(.mobileScan) {
+  display: none;
+}
+:global(.sourcebar) {
+  padding: 0 23px 14px;
+  color: #506667;
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+:global(.control) button,
+:global(.option) {
+  overflow-wrap: anywhere;
+}
+:global(.control) button {
+  margin-top: 5px;
+}
+:global(.control) textarea {
+  width: 100%;
+  display: block;
+  min-height: 78px;
+  border: 1px solid #b8ccc3;
+  border-radius: 9px;
+  padding: 10px;
+  margin-top: 6px;
+  color: inherit;
+  font:
+    400 1rem/1.5 Inter,
+    sans-serif;
+}
+:global(.controls .notice) {
+  margin-top: 12px;
+}
+:global(.preview) td {
+  max-width: 310px;
+}
+:global(.review) td {
+  white-space: normal;
+}
+:global(.review) td small {
+  white-space: normal;
+}
+:global(.title) p {
+  overflow-wrap: anywhere;
+}
+:global(.shell .tag) {
+  white-space: normal;
+}
+:global(.hero) p {
+  max-width: 510px;
+}
+:global(.scroll) td,
+:global(.scroll) th {
+  overflow-wrap: anywhere;
+}
+:global(.scroll) table th {
+  position: sticky;
+  top: 0;
+}
+:global(.review) td:nth-child(3),
+:global(.review) td:nth-child(4) {
+  max-width: 245px;
+}
+:global(.review) td:first-child {
+  max-width: 164px;
+}
+:global(.scroll .preview) th {
+  overflow-wrap: normal;
+}
+@media (max-width: 900px) {
+  :global(.mobileScan) {
+    display: block;
+    margin-top: 20px;
+  }
+  :global(.mobileScan) button {
+    width: 100%;
+  }
+  :global(.shell:has(.mobileScan) .title > button) {
+    display: none;
+  }
+  :global(.stack .scroll:has(.preview)) {
+    max-height: 350px;
+  }
+}
+@media (max-width: 740px) {
+  :global(.scroll:has(.cards)) {
+    max-height: none;
+  }
+  :global(.hero .small) {
+    font-size: 0.84rem;
+  }
+  :global(.hero .small):after {
+    content: none;
+  }
+  :global(.hero) p {
+    max-width: 400px;
+  }
+  :global(.scroll .preview) th {
+    min-width: 134px;
+  }
+  :global(.scroll .preview) th:first-child {
+    min-width: 56px;
+  }
+  :global(.review) td small {
+    margin-top: 4px;
+  }
+}
