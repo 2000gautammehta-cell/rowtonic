@@ -23,6 +23,7 @@ const original = readFileSync(input, "utf8");
 const temp = mkdtempSync(join(tmpdir(), "rowtonic-recording-"));
 mkdirSync(folder, { recursive: true });
 copyFileSync(input, join(folder, "trade-show-leads.csv"));
+copyFileSync("demo/index.html", join(folder, "index.html"));
 const server = await preview({
   preview: { host: "127.0.0.1", port: 4289, strictPort: true },
 });
@@ -210,6 +211,56 @@ try {
     "+faststart",
     join(folder, "RowTonic-demo.mp4"),
   ]);
+  // Load the published gallery independently of the recording frame.
+  const gallery = await browser.newPage();
+  await gallery.goto(origin + "/demo/");
+  await expect(gallery.locator("video")).toHaveAttribute(
+    "src",
+    "./RowTonic-demo.mp4",
+  );
+  const probe = JSON.parse(
+    execFileSync(
+      "ffprobe",
+      [
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_name,width,height,duration",
+        "-of",
+        "json",
+        join(folder, "RowTonic-demo.mp4"),
+      ],
+      { encoding: "utf8" },
+    ),
+  );
+  const stream = probe.streams[0];
+  assert.equal(stream.codec_name, "h264");
+  assert.equal(stream.width, 1520);
+  assert.equal(stream.height, 1060);
+  assert(Number(stream.duration) > 25, "The walkthrough is incomplete");
+  console.log("Recording length", stream.duration);
+  const images = gallery.locator("figure img");
+  await expect(images).toHaveCount(6);
+  await images.evaluateAll((elements) =>
+    Promise.all(
+      elements.map(async (image) => {
+        image.loading = "eager";
+        await image.decode();
+        if (image.naturalWidth !== 1440 || image.naturalHeight !== 900)
+          throw Error("Wrong image size");
+      }),
+    ),
+  );
+  for (const width of [1440, 390, 320]) {
+    await gallery.setViewportSize({ width, height: 850 });
+    assert(
+      await gallery.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      "Gallery overflow at " + width,
+    );
+  }
+  await gallery.close();
   console.log(
     "Verified both downloads against the original. No HTTP requests during processing.",
   );

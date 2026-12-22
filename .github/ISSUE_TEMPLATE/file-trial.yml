@@ -1,0 +1,52 @@
+name: Share a file trial
+description: Tell us how RowTonic handled a file you tried. Please omit all personal and confidential information.
+title: "[File trial] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report will be public. Do not attach a file, screenshot, client name, email address or any other identifying data. Use fictional values if you need an example.
+  - type: dropdown
+    id: source
+    attributes:
+      label: What did you try?
+      options:
+        - My own file
+        - The trade-show CSV
+        - The built-in sample
+    validations:
+      required: true
+  - type: dropdown
+    id: format
+    attributes:
+      label: File format
+      options:
+        - CSV
+        - Excel (.xlsx)
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: What were you trying to do?
+      placeholder: Remove repeated leads before importing around 500 rows into a CRM
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get?
+      options:
+        - Reopened the downloaded copy and checked it
+        - Downloaded a copy without checking it
+        - Reviewed issues without downloading
+        - Could not finish the import or checks
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: What worked, or where did you get stuck?
+      description: Include your browser and device if relevant. Describe problems without sharing actual cell values.
+    validations:
+      required: true

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; font-src 'self'; base-uri 'none'"
+    />
+    <title>From 10 trade-show scans to 9 leads · RowTonic demo</title>
+    <meta
+      name="description"
+      content="Watch a CSV lead list go through RowTonic. Inspect the original file, the exported Excel copy and a redacted quality report."
+    />
+    <link rel="icon" href="../mark.svg" />
+    <style>
+      @font-face {
+        font-family: Inter;
+        src: url(../400Regular.woff);
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Inter;
+        src: url(../700Bold.woff);
+        font-weight: 700;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        width: min(1200px, 90%);
+        font:
+          1rem/1.55 Inter,
+          Arial,
+          sans-serif;
+        color: #0b3438;
+        background: #fafbf7;
+      }
+      header,
+      .brand,
+      .files,
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+        padding: 22px 0;
+        border-bottom: 1px solid #dbe5df;
+      }
+      a {
+        color: #096541;
+        text-underline-offset: 4px;
+        font-weight: 700;
+      }
+      a:hover {
+        color: #06312b;
+      }
+      .brand {
+        color: inherit;
+        letter-spacing: -0.05em;
+        text-decoration: none;
+        font-size: 1.5rem;
+        gap: 8px;
+      }
+      main {
+        padding: 54px 0 24px;
+      }
+      .intro {
+        display: grid;
+        grid-template-columns: 1fr 1.85fr;
+        gap: 5%;
+        align-items: center;
+      }
+      small {
+        color: #08794d;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        font-weight: 700;
+        font-size: 0.77rem;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: -0.045em;
+        line-height: 1.1;
+      }
+      h1 {
+        font-size: clamp(2.25rem, 4.1vw, 3.7rem);
+        margin: 18px 0;
+      }
+      h1 span {
+        color: #08794d;
+      }
+      p {
+        color: #405e60;
+      }
+      video {
+        display: block;
+        width: 100%;
+        border-radius: 14px;
+        background: #072f32;
+        box-shadow: 0 12px 32px #0b343819;
+      }
+      .files {
+        gap: 10px 28px;
+        flex-wrap: wrap;
+        background: #eaf4ec;
+        border-radius: 14px;
+        padding: 19px 24px;
+        margin: 40px 0 52px;
+      }
+      .files strong {
+        margin-right: auto;
+      }
+      h2 {
+        font-size: 2rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 30px 22px;
+        margin: 24px 0;
+      }
+      figure {
+        margin: 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+        border: 1px solid #dbe5df;
+      }
+      figure a:focus-visible img,
+      figure a:hover img {
+        border-color: #078353;
+      }
+      h3 {
+        font-size: 1.17rem;
+        margin-top: 16px;
+      }
+      figcaption p {
+        font-size: 0.95rem;
+        margin: 7px 0;
+      }
+      footer {
+        border-top: 1px solid #dbe5df;
+        border-bottom: 0;
+        flex-wrap: wrap;
+        font-size: 0.94rem;
+      }
+      footer p {
+        max-width: 680px;
+        margin: 4px 0;
+      }
+      @media (max-width: 900px) {
+        .intro {
+          grid-template-columns: 1fr;
+          gap: 25px;
+        }
+        .grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        main {
+          padding-top: 26px;
+        }
+        .files {
+          margin: 24px 0 34px;
+        }
+        .files strong {
+          width: 100%;
+        }
+      }
+      @media (max-width: 580px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .files {
+          align-items: start;
+          flex-direction: column;
+        }
+        header {
+          font-size: 0.88rem;
+        }
+        .brand {
+          font-size: 1.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="../" class="brand"
+        ><img alt="" width="32" src="../mark.svg" />RowTonic</a
+      ><a href="../">Check your file →</a>
+    </header>
+    <main>
+      <section class="intro">
+        <div>
+          <small>Sales · CSV walkthrough</small>
+          <h1>10 badge scans.<br /><span>9 unique leads.</span></h1>
+          <p>
+            A sales rep has one contact twice, a missing name and an email with
+            two @ signs. Watch how to clean the list before importing it into a
+            CRM.
+          </p>
+          <p>
+            This automated browser recording uses fictional contacts. The
+            browser goes offline after loading the app.
+          </p>
+          <a download href="./RowTonic-demo.mp4"
+            >Download the recording (MP4)</a
+          >
+        </div>
+        <video
+          width="1520"
+          style="height: auto; aspect-ratio: 1520/1060"
+          controls
+          playsinline
+          preload="none"
+          aria-label="Silent walkthrough with on-screen instructions. The six steps are described below."
+          poster="./quality.png"
+          src="./RowTonic-demo.mp4"
+        ></video>
+      </section>
+      <div class="files">
+        <strong>Check the files yourself</strong
+        ><a download href="./trade-show-leads.csv">Original CSV</a
+        ><a download href="./leads-clean.xlsx">Excel copy</a
+        ><a download href="./quality-report.xlsx">Redacted report</a>
+      </div>
+      <h2>What changed?</h2>
+      <div class="grid">
+        <figure>
+          <a href="./import.png"
+            ><img
+              width="1440"
+              height="900"
+              loading="lazy"
+              src="./import.png"
+              alt="Open full-size screenshot of step 1. Open the CSV"
+          /></a>
+          <figcaption>
+            <h3>1. Open the CSV</h3>
+            <p>
+              The file contains ten rows. Lead ID is the matching field. Its
+              leading zeros stay intact.
+            </p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="./quality.png"
+            ><img
+              width="1440"
+              height="900"
+              loading="lazy"
+              src="./quality.png"
+              alt="Open full-size screenshot of step 2. Check the score"
+          /></a>
+          <figcaption>
+            <h3>2. Check the score</h3>
+            <p>
+              Three rows pass all checks. Seven rows need attention, including
+              both copies of the same lead.
+            </p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="./fixes.png"
+            ><img
+              width="1440"
+              height="900"
+              loading="lazy"
+              src="./fixes.png"
+              alt="Open full-size screenshot of step 3. Preview three fixes"
+          /></a>
+          <figcaption>
+            <h3>3. Preview three fixes</h3>
+            <p>
+              Trim spaces around Mira Patel and Boston. Change 18/11/2026 to
+              2026-11-18.
+            </p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="./duplicate.png"
+            ><img
+              width="1440"
+              height="900"
+              loading="lazy"
+              src="./duplicate.png"
+              alt="Open full-size screenshot of step 4. Compare the two scans"
+          /></a>
+          <figcaption>
+            <h3>4. Compare the two scans</h3>
+            <p>
+              Rows 4 and 9 both show Noé Martin. All five fields match. Remove
+              only row 9.
+            </p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="./review.png"
+            ><img
+              width="1440"
+              height="900"
+              loading="lazy"
+              src="./review.png"
+              alt="Open full-size screenshot of step 5. Keep two questions open"
+          /></a>
+          <figcaption>
+            <h3>5. Keep two questions open</h3>
+            <p>
+              Ask the sales rep to check the missing name and the extra @ sign
+              against the original contact details.
+            </p>
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="./results.png"
+            ><img
+              width="1440"
+              height="900"
+              loading="lazy"
+              src="./results.png"
+              alt="Open full-size screenshot of step 6. Save a new copy"
+          /></a>
+          <figcaption>
+            <h3>6. Save a new copy</h3>
+            <p>
+              Seven of nine rows now pass, lifting the score from 30 to 78. The
+              original stays unchanged.
+            </p>
+          </figcaption>
+        </figure>
+      </div>
+    </main>
+    <footer>
+      <p>
+        Did you try your own lead list? Tell us what worked or where you got
+        stuck. Keep names, emails and spreadsheets out of public feedback.
+      </p>
+      <a
+        href="https://github.com/2000gautammehta-cell/rowtonic/issues/new?template=file-trial.yml"
+        >Share feedback →</a
+      >
+    </footer>
+  </body>
+</html>

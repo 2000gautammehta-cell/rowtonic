@@ -3,21 +3,34 @@
 </p>
 
 <h1 align="center">RowTonic</h1>
-<p align="center"><strong>Clean spreadsheets. See every change.</strong></p>
+<p align="center"><strong>Check trade-show leads before importing them into your CRM.</strong></p>
 
 <p align="center">
   <a href="https://2000gautammehta-cell.github.io/rowtonic/"><strong>Open RowTonic</strong></a>
-  · <a href="#try-it-in-a-minute">Sample walkthrough</a>
+  · <a href="https://2000gautammehta-cell.github.io/rowtonic/demo/">Watch the CSV demo</a>
   · <a href="#privacy-and-file-handling">Privacy</a>
   · <a href="https://github.com/2000gautammehta-cell/rowtonic/issues/new">Report an issue</a>
 </p>
 
-<img src="public/preview.jpg" alt="A magnifying glass checking spreadsheet rows" width="210" align="right" />
+RowTonic helps sales teams clean a badge scanner export before a CRM import. Spot repeated scans, missing contact names and malformed emails. Compare duplicates side by side and save a new Excel or CSV file. Your original stays on your device.
 
-RowTonic is a free, open-source browser tool for cleaning CSV and Excel files. It shows which rows need attention, explains each suggested change and lets you download a new table and a separate quality report.
+**Free and open source · Public beta**
 
-**Public beta · v0.1.1**  
-No sign-up, spreadsheet upload or API key. Try the sample first. Keep the original file and review your exports.
+No sign-up, spreadsheet upload or API key. The same checks work on other CSV and Excel tables.
+
+## From ten badge scans to nine leads
+
+[![RowTonic results for the fictional lead list. The score rises from 30 to 78 with two issues still open.](https://2000gautammehta-cell.github.io/rowtonic/demo/results.png)](https://2000gautammehta-cell.github.io/rowtonic/demo/)
+
+**[Watch the recording and view all six screenshots](https://2000gautammehta-cell.github.io/rowtonic/demo/)** · [Source CSV](demo/trade-show-leads.csv) · [Excel copy](https://2000gautammehta-cell.github.io/rowtonic/demo/leads-clean.xlsx) · [Redacted report](https://2000gautammehta-cell.github.io/rowtonic/demo/quality-report.xlsx)
+
+This automated Chromium walkthrough opens a separate CSV with fictional leads and runs offline after the page loads. It trims two fields, standardises one date and removes one exact duplicate after comparison. A missing name and an invalid email remain flagged. The recording script checks every exported cell and verifies the report before publication.
+
+| Scan | Compare |
+| --- | --- |
+| [![Seven rows need attention](https://2000gautammehta-cell.github.io/rowtonic/demo/quality.png)](https://2000gautammehta-cell.github.io/rowtonic/demo/quality.png) | [![Rows 4 and 9 match in all fields](https://2000gautammehta-cell.github.io/rowtonic/demo/duplicate.png)](https://2000gautammehta-cell.github.io/rowtonic/demo/duplicate.png) |
+
+**Tried it on your own file?** [Share what happened](https://github.com/2000gautammehta-cell/rowtonic/issues/new?template=file-trial.yml). Please keep actual files and contact details private.
 
 ### Try it in a minute
 
@@ -26,8 +39,6 @@ No sign-up, spreadsheet upload or API key. Try the sample first. Keep the origin
 3. Select **Preview 5 safe fixes**. Compare the original spaces and date formats, then apply the batch.
 4. The score rises from **70 to 87**. Two potential duplicates, one blank name and one malformed email remain for review.
 5. Choose **View results** to download a copy and a report. **Undo last action** reverses the batch.
-
-<br clear="right" />
 
 ## What gets checked
 
@@ -79,7 +90,11 @@ npm run build
 npm run preview
 ```
 
-Run `npm run measure` for the processing benchmarks. For browser tests, install the Playwright engines with `npx playwright install chromium firefox webkit` and run `npm run test:e2e`.
+Run `npm run size` for the [JavaScript breakdown](guides/bundle.md) and `npm run measure` for the processing benchmarks. For browser tests, install the Playwright engines with `npx playwright install chromium firefox webkit` and run `npm run test:e2e`.
+
+## Reproduce the demo
+
+After building, install Chromium with `npx playwright install chromium` and ensure FFmpeg with H.264 encoding is on your path. Run `npm run demo` to record the production UI, compare both downloads with the expected results and write the gallery under `dist/demo/`. Serve it with `npm run preview` and open `/demo/`. Only the fictional CSV in this repository is used.
 
 ## Publishing
 
