@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "start": "npm run build && vite preview",
     "size": "node scripts/size.mjs",
+    "demo": "node scripts/demo.mjs",
     "measure": "vitest run --dir scripts --reporter=verbose --silent=false",
     "lint": "tsc --noEmit --noUnusedLocals --noUnusedParameters && prettier --check src tests scripts *.ts index.html public/ui.css"
   },

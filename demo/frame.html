@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>RowTonic recording frame</title>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url("/700Bold.woff");
+      font-weight: 700;
+    }
+    @font-face {
+      font-family: Inter;
+      src: url("/400Regular.woff");
+      font-weight: 400;
+    }
+    body {
+      margin: 0;
+      background: #072f32;
+      color: #fff;
+      font-family: Inter, sans-serif;
+      overflow: hidden;
+    }
+    header {
+      height: 108px;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      margin: 0 44px;
+    }
+    b {
+      font-size: 19px;
+      color: #a3f6c6;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+    h1 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin: 0;
+    }
+    aside {
+      margin-left: auto;
+      text-align: right;
+      color: #c7e2da;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+    strong {
+      color: #a3f6c6;
+      font-size: 15px;
+      letter-spacing: 2px;
+    }
+    iframe {
+      display: block;
+      margin: auto;
+      border: 0;
+      width: 1440px;
+      height: 900px;
+      background: white;
+      border-radius: 12px;
+    }
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 44px;
+      height: 52px;
+      letter-spacing: 0.3px;
+      font-size: 16px;
+      color: #b2d2cc;
+    }
+    progress {
+      width: 420px;
+      height: 5px;
+      appearance: none;
+      border: 0;
+    }
+    progress::-webkit-progress-bar {
+      background: #335658;
+    }
+    progress::-webkit-progress-value {
+      background: #7aefb3;
+      transition: width 0.5s;
+    }
+    #point {
+      position: fixed;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+      transform: translate(235px, 627px);
+      transition: transform 0.62s cubic-bezier(0.34, 0, 0.25, 1);
+    }
+    #point:before {
+      content: "";
+      position: absolute;
+      left: -21px;
+      top: -21px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: #ffd46166;
+      box-shadow: 0 0 0 2px #fbbd3c;
+    }
+    svg {
+      position: relative;
+      filter: drop-shadow(0 2px 2px #0006);
+    }
+  </style>
+  <header>
+    <b>01 / 07</b>
+    <h1>Check a trade-show lead list before CRM import</h1>
+    <aside>
+      <strong>ROWTONIC DEMO</strong><br />Automated run · Fictional leads
+    </aside>
+  </header>
+  <iframe src="/" title="RowTonic"></iframe>
+  <footer>
+    <span>2000gautammehta-cell.github.io/rowtonic</span
+    ><progress max="7" value="1"></progress>
+  </footer>
+  <div id="point">
+    <svg width="28" height="34" viewBox="0 0 28 34">
+      <path
+        d="M2 2L25 18L15 19L20 30L14 32L9 21L2 28Z"
+        stroke="#fff"
+        stroke-width="2"
+        fill="#08292d"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
+</html>
