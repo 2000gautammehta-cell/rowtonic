@@ -1,16 +1,21 @@
-RowTonic — Public beta
+MIT License
 
-Copyright (c) 2026 Gautam Mehta. All rights reserved.
+Copyright (c) 2026 Gautam Mehta
 
-You may use the hosted RowTonic application free of charge to process your
-spreadsheets. You retain the rights to your own data and exported tables.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-The original RowTonic source code, artwork and documentation are published
-for inspection. No general permission is granted to distribute, sublicense,
-sell or host copies of RowTonic. This notice does not limit rights under
-applicable law, GitHub's Terms of Service or applicable third-party licenses.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-Third-party software and fonts remain subject to their respective licenses.
-See public/THIRD_PARTY_NOTICES.txt and public/OFL.txt.
-
-For other uses, contact the repository owner through GitHub.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

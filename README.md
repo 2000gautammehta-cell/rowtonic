@@ -14,7 +14,7 @@
 
 <img src="public/preview.jpg" alt="A magnifying glass checking spreadsheet rows" width="210" align="right" />
 
-RowTonic is a free browser tool for cleaning CSV and Excel files. It shows which rows need attention, explains each suggested change and lets you download a new table and a separate quality report.
+RowTonic is a free, open-source browser tool for cleaning CSV and Excel files. It shows which rows need attention, explains each suggested change and lets you download a new table and a separate quality report.
 
 **Public beta · v0.1.1**  
 No sign-up, spreadsheet upload or API key. Try the sample first. Keep the original file and review your exports.
@@ -80,10 +80,14 @@ npm run preview
 
 Run `npm run measure` for the processing benchmarks. For browser tests, install the Playwright engines with `npx playwright install chromium firefox webkit` and run `npm run test:e2e`. The maintainer can refresh the generated Pages directory with `npm run pages`.
 
+## Contributing
+
+Small pull requests are welcome. See the [contribution guide](CONTRIBUTING.md) for development checks and the [design decisions](guides/decisions.md) for the reasoning behind the app.
+
 ## Feedback
 
 [Open an issue](https://github.com/2000gautammehta-cell/rowtonic/issues/new) with your browser, device, expected result and a small fictional example. **Never attach a real customer list or confidential workbook.** For sensitive reports, follow [the security policy](SECURITY.md).
 
 ## License
 
-© 2026 Gautam Mehta. The hosted application is free to use. Rights to the original source and assets are reserved under the [project notice](LICENSE). Third-party components retain their [own licenses](public/THIRD_PARTY_NOTICES.txt), including [Inter](public/OFL.txt).
+© 2026 Gautam Mehta. RowTonic is released under the [MIT License](LICENSE). Third-party components retain their [own licenses](public/THIRD_PARTY_NOTICES.txt), including [Inter](public/OFL.txt).
