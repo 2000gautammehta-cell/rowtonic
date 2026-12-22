@@ -1139,3 +1139,14 @@ footer.flex {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+.hero .walkthrough {
+  display: inline-flex;
+  margin-top: 21px;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--green);
+  text-underline-offset: 4px;
+}

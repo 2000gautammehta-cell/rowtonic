@@ -198,13 +198,14 @@ function App() {
           <section className="hero wrap">
             <div>
               <h1 tabIndex={-1}>
-                Clean spreadsheets.
+                Check your leads
                 <br />
-                <em>See every change.</em>
+                <em>before you import.</em>
               </h1>
               <p>
-                Find duplicates, fix messy formatting and catch missing values.
-                Preview every change before you save.
+                For sales teams bringing trade-show leads into a CRM. Spot
+                duplicate badge scans, missing names and mistyped emails in your
+                CSV or Excel file.
               </p>
               <div className="actions">
                 <Button
@@ -222,6 +223,12 @@ function App() {
                   ? "Or drop a CSV or Excel (.xlsx) file here · Up to 10 MB"
                   : "Preparing local tools…"}
               </div>
+              <a
+                className="walkthrough"
+                href="https://2000gautammehta-cell.github.io/rowtonic/demo/"
+              >
+                <Icon name="demo" /> Watch the trade-show CSV demo
+              </a>
             </div>
             <img alt="" src="./sheet.webp" />
           </section>
