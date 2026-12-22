@@ -144,3 +144,32 @@ test("spreadsheet formula text triggers a recoverable CSV warning", async ({
   expect(wb.Sheets["Clean copy"].B2).toMatchObject({ v: "=1+1", t: "s" });
   expect(wb.Sheets["Clean copy"].B2.f).toBeUndefined();
 });
+
+test("mixed-case CSV headers set the preview defaults and survive export", async ({
+  page,
+}) => {
+  await pick(
+    page,
+    Buffer.from(
+      "firstName,customerId,DateOfBirth\n,42,1990-08-13\nMia,42,1995-02-26",
+    ),
+  );
+  await expect(page.getByLabel("A · firstName type")).toHaveValue("Name");
+  await expect(page.getByLabel("B · customerId type")).toHaveValue("ID");
+  await expect(page.getByLabel("C · DateOfBirth type")).toHaveValue("Date");
+  await expect(btn(page, "B · customerId")).toBeVisible();
+  await btn(page, "Check data").click();
+  await expect(page.getByText("3 issues in audit.csv")).toBeVisible();
+  await btn(page, "Review issues").click();
+  await expect(btn(page, "Compare")).toHaveCount(2);
+  await btn(page, "View results").click();
+  const book = await download(page, "Download copy");
+  const sheet = book.Sheets["Clean copy"];
+  expect([sheet.A1.v, sheet.B1.v, sheet.C1.v]).toEqual([
+    "firstName",
+    "customerId",
+    "DateOfBirth",
+  ]);
+  expect(sheet.B2.v).toBe("42");
+  expect(sheet.B3.v).toBe("42");
+});
