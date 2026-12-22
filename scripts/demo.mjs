@@ -29,7 +29,7 @@ const server = await preview({
 });
 const browser = await chromium.launch();
 try {
-  const size = { width: 1520, height: 1060 };
+  const size = { width: 1600, height: 1200 };
   const context = await browser.newContext({
     viewport: size,
     recordVideo: { dir: temp, size },
@@ -235,8 +235,8 @@ try {
   );
   const stream = probe.streams[0];
   assert.equal(stream.codec_name, "h264");
-  assert.equal(stream.width, 1520);
-  assert.equal(stream.height, 1060);
+  assert.equal(stream.width, 1600);
+  assert.equal(stream.height, 1200);
   assert(Number(stream.duration) > 25, "The walkthrough is incomplete");
   console.log("Recording length", stream.duration);
   const images = gallery.locator("figure img");
@@ -246,7 +246,7 @@ try {
       elements.map(async (image) => {
         image.loading = "eager";
         await image.decode();
-        if (image.naturalWidth !== 1440 || image.naturalHeight !== 900)
+        if (image.naturalWidth !== 1520 || image.naturalHeight !== 1040)
           throw Error("Wrong image size");
       }),
     ),
